@@ -42,7 +42,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.0.4"
+const currentAppVersion = "1.0.5"
 
 type appUpdateRelease struct {
 	Version    string   `json:"version"`
@@ -100,13 +100,22 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
-		Version:    currentAppVersion,
+		Version:    "1.0.4",
 		Date:       "2026-11-21",
 		Title:      "参考答案修订与找回方式优化",
 		Highlights: []string{"简答与论述参考答案", "邮箱找回"},
 		Items: []string{
 			"按提供的内容修订简答题 4、5 和论述题 1—4 的参考答案，并保留原意与分点结构。",
 			"邮箱找回作为独立恢复方式显示，移除“可选”字样。",
+		},
+	},
+	{
+		Version:    currentAppVersion,
+		Date:       "2026-11-22",
+		Title:      "简答题职权结构图",
+		Highlights: []string{"简答题第一题", "公安机关刑事诉讼职权"},
+		Items: []string{
+			"在简答题第一题的答案解析中加入公安机关刑事诉讼基本职权 SVG 结构图，支持桌面和手机屏幕自适应显示。",
 		},
 	},
 }
