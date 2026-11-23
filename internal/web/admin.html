@@ -13,7 +13,7 @@
     .auth{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{display:grid;gap:5px;flex:1 1 360px}.field label{font-size:12px;color:var(--muted)}input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit}
     button{border:1px solid var(--blue);background:var(--blue);color:white;font:inherit;font-weight:700;padding:10px 15px;border-radius:9px;cursor:pointer}button.secondary{background:white;color:var(--ink);border-color:var(--line)}button:disabled{opacity:.45;cursor:wait}
     .status{font-size:12px;color:var(--muted);margin-top:9px}.error{color:var(--red)}.metrics{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px}.metric{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}.metric strong{display:block;font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:var(--muted)}
-    .panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.panel-title h2{margin:0;font-size:16px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:950px;font-size:12px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{position:sticky;top:0;background:#f8f9fc;color:#5e687c;font-weight:800;white-space:nowrap}.id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#68738a;font-size:11px;word-break:break-all;max-width:190px}.muted{color:var(--muted)}.verified{color:var(--green);font-weight:700}.pending{color:#a66a12;font-weight:700}.pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}.pager span{font-size:12px;color:var(--muted)}.feedback-item{padding:12px 0;border-bottom:1px solid var(--line)}.feedback-item:last-child{border:0}.feedback-meta{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:11px;color:var(--muted)}.feedback-text{white-space:pre-wrap;margin:6px 0;font-size:13px}.feedback-actions{display:flex;gap:6px;flex-wrap:wrap}.feedback-actions button{padding:6px 9px;font-size:11px}.feedback-actions button.secondary{background:#fff}.empty{padding:22px;text-align:center;color:var(--muted)}
+    .panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.panel-title h2{margin:0;font-size:16px}.list-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.list-controls label{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}.list-controls select{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;padding:6px 8px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:950px;font-size:12px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{position:sticky;top:0;background:#f8f9fc;color:#5e687c;font-weight:800;white-space:nowrap}.id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#68738a;font-size:11px;word-break:break-all;max-width:190px}.muted{color:var(--muted)}.verified{color:var(--green);font-weight:700}.pending{color:#a66a12;font-weight:700}.pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}.pager span{font-size:12px;color:var(--muted)}.feedback-item{padding:12px 0;border-bottom:1px solid var(--line)}.feedback-item:last-child{border:0}.feedback-meta{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:11px;color:var(--muted)}.feedback-text{white-space:pre-wrap;margin:6px 0;font-size:13px}.feedback-actions{display:flex;gap:6px;flex-wrap:wrap}.feedback-actions button{padding:6px 9px;font-size:11px}.feedback-actions button.secondary{background:#fff}.empty{padding:22px;text-align:center;color:var(--muted)}
     @media(max-width:850px){.wrap{padding:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.auth button{width:100%}}
   </style>
 </head>
@@ -24,22 +24,22 @@
       <div class="auth">
         <div class="field"><label for="adminToken">ADMIN_TOKEN</label><input id="adminToken" type="password" autocomplete="current-password" placeholder="输入服务端配置的 ADMIN_TOKEN"></div>
         <button id="load">验证并加载</button>
-        <button class="secondary" id="forget">清除此页面的令牌</button>
+        <button class="secondary" id="forget">清除已保存的令牌</button>
       </div>
-      <div id="status" class="status">令牌只保存在当前浏览器标签页的 sessionStorage 中，不会发送到其他站点。</div>
+      <div id="status" class="status">令牌保存在当前浏览器本地，不设置自动失效时间；请勿在公共设备上保存，使用后可手动清除。</div>
     </section>
     <section class="panel">
       <div class="panel-title"><h2>总体概况</h2><span id="generated" class="muted"></span></div>
       <div class="metrics" id="metrics"><div class="empty">输入 ADMIN_TOKEN 后加载</div></div>
     </section>
     <section class="panel">
-      <div class="panel-title"><h2>用户列表</h2><span id="userTotal" class="muted"></span></div>
+      <div class="panel-title"><h2>用户列表</h2><div class="list-controls"><span id="userTotal" class="muted"></span><label>排序 <select id="userSort"><option value="last_seen_desc">最近活跃优先</option><option value="last_seen_asc">最久未活跃优先</option><option value="study_time_desc">学习时长从多到少</option><option value="created_at_desc">注册时间从新到旧</option><option value="created_at_asc">注册时间从旧到新</option></select></label><label>每页 <select id="userPageSize"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select> 条</label></div></div>
       <div class="table-wrap"><table><thead><tr><th>昵称 / 用户 ID</th><th>邮箱</th><th>创建时间</th><th>设备数</th><th>最近活跃</th><th>笔记题数</th><th>有圈画的题数</th><th>笔迹数</th><th>笔记数据大小</th><th>学习时长</th><th>管理</th></tr></thead><tbody id="users"><tr><td colspan="11" class="empty">尚未加载</td></tr></tbody></table></div>
       <div class="pager"><button class="secondary" id="prev" disabled>上一页</button><span id="page">—</span><button class="secondary" id="next" disabled>下一页</button></div>
     </section>
     <section class="panel">
-      <div class="panel-title"><h2>设备管理</h2><span id="deviceTotal" class="muted"></span></div>
-      <div class="table-wrap"><table><thead><tr><th>所属账号</th><th>邮箱</th><th>设备 ID</th><th>创建时间</th><th>最近活跃</th></tr></thead><tbody id="devices"><tr><td colspan="5" class="empty">尚未加载</td></tr></tbody></table></div>
+      <div class="panel-title"><h2>设备管理</h2><div class="list-controls"><span id="deviceTotal" class="muted"></span><label>排序 <select id="deviceSort"><option value="last_seen_desc">最近活跃优先</option><option value="last_seen_asc">最久未活跃优先</option><option value="created_at_desc">注册时间从新到旧</option><option value="created_at_asc">注册时间从旧到新</option></select></label><label>每页 <select id="devicePageSize"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select> 条</label></div></div>
+      <div class="table-wrap"><table><thead><tr><th>所属账号</th><th>邮箱</th><th>设备 ID</th><th>设备 / 浏览器</th><th>创建时间</th><th>最近活跃</th></tr></thead><tbody id="devices"><tr><td colspan="6" class="empty">尚未加载</td></tr></tbody></table></div>
       <div class="pager"><button class="secondary" id="prevDevices" disabled>上一页</button><span id="devicePage">—</span><button class="secondary" id="nextDevices" disabled>下一页</button></div>
     </section>
     <section class="panel">
@@ -50,12 +50,20 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const state = {token:sessionStorage.getItem('lawStudyAdminToken')||'',offset:0,limit:50,total:0,deviceOffset:0,deviceLimit:50,deviceTotal:0};
-  $('adminToken').value=state.token;
+  const state = {token:localStorage.getItem('lawStudyAdminToken')||'',offset:0,limit:20,total:0,sort:'last_seen_desc',deviceOffset:0,deviceLimit:20,deviceTotal:0,deviceSort:'last_seen_desc'};
+  $('adminToken').value=state.token;$('userSort').value=state.sort;$('userPageSize').value=String(state.limit);$('deviceSort').value=state.deviceSort;$('devicePageSize').value=String(state.deviceLimit);
   function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function time(v){return v?new Date(v).toLocaleString():'—';}
   function duration(v){const m=Math.floor((Number(v)||0)/60000),h=Math.floor(m/60);return h?`${h} 小时 ${m%60} 分钟`:`${m} 分钟`;}
   function bytes(v){if(!v)return '0 B';if(v<1024)return v+' B';if(v<1024*1024)return (v/1024).toFixed(1)+' KB';return (v/1024/1024).toFixed(2)+' MB';}
+  function deviceSummary(ua){
+    const s=String(ua||'');if(!s)return '暂未记录（旧设备首次同步后补齐）';
+    let device='其他设备';
+    if(/iPhone/i.test(s))device='iPhone';else if(/iPad/i.test(s))device='iPad';else if(/Android/i.test(s))device=/Mobile/i.test(s)?'Android 手机':'Android 平板';else if(/Windows NT/i.test(s))device='Windows 电脑';else if(/Macintosh|Mac OS X/i.test(s))device='Mac';else if(/Linux/i.test(s))device='Linux 设备';
+    let browser='未知浏览器';
+    if(/EdgA?\//i.test(s)||/EdgiOS/i.test(s))browser='Edge';else if(/SamsungBrowser\//i.test(s))browser='Samsung Internet';else if(/OPR\//i.test(s))browser='Opera';else if(/FxiOS|Firefox\//i.test(s))browser='Firefox';else if(/CriOS|Chrome\//i.test(s))browser='Chrome';else if(/Safari\//i.test(s))browser='Safari';
+    return device+' · '+browser;
+  }
   function setStatus(s,bad=false){$('status').textContent=s;$('status').classList.toggle('error',bad);}
   async function api(path,options={}){
     const res=await fetch(path,{...options,headers:{'X-Admin-Token':state.token,...(options.headers||{})}});
@@ -71,17 +79,17 @@
     $('users').innerHTML=items.map(u=>`<tr><td><strong>${esc(u.nickname||'未设置昵称')}</strong><div class="id">${esc(u.id)}</div></td><td>${esc(u.email||'—')} ${u.email_verified?'<span class="verified">已验证</span>':''}</td><td>${time(u.created_at)}</td><td>${u.devices}</td><td>${time(u.last_seen)}</td><td>${u.notes}</td><td>${u.annotated_notes}</td><td>${u.strokes}</td><td>${bytes(u.note_bytes)}</td><td>${duration(u.study_time_ms)}</td><td><button class="secondary" data-study-user="${esc(u.id)}" data-study-ms="${Number(u.study_time_ms)||0}">修改时长</button> <button class="secondary" data-recovery-user="${esc(u.id)}">重置连接码</button></td></tr>`).join('');
   }
   async function loadUsers(){
-    const d=await api(`/api/admin/users?limit=${state.limit}&offset=${state.offset}`);state.total=d.total;
+    const d=await api(`/api/admin/users?limit=${state.limit}&offset=${state.offset}&sort=${encodeURIComponent(state.sort)}`);state.total=d.total;
     renderUsers(d.items||[]);$('userTotal').textContent=`共 ${d.total} 个账号`;
     const start=d.total?state.offset+1:0,end=Math.min(state.offset+state.limit,d.total);
     $('page').textContent=`${start}–${end} / ${d.total}`;$('prev').disabled=state.offset<=0;$('next').disabled=state.offset+state.limit>=d.total;
   }
   function renderDevices(items){
-    if(!items.length){$('devices').innerHTML='<tr><td colspan="5" class="empty">没有设备记录</td></tr>';return;}
-    $('devices').innerHTML=items.map(d=>`<tr><td><strong>${esc(d.nickname||'未设置昵称')}</strong><div class="id">${esc(d.user_id)}</div></td><td>${esc(d.email||'—')}</td><td><div class="id">${esc(d.id)}</div></td><td>${time(d.created_at)}</td><td>${time(d.last_seen)}</td></tr>`).join('');
+    if(!items.length){$('devices').innerHTML='<tr><td colspan="6" class="empty">没有设备记录</td></tr>';return;}
+    $('devices').innerHTML=items.map(d=>`<tr><td><strong>${esc(d.nickname||'未设置昵称')}</strong><div class="id">${esc(d.user_id)}</div></td><td>${esc(d.email||'—')}</td><td><div class="id">${esc(d.id)}</div></td><td>${esc(deviceSummary(d.user_agent))}</td><td>${time(d.created_at)}</td><td>${time(d.last_seen)}</td></tr>`).join('');
   }
   async function loadDevices(){
-    const d=await api(`/api/admin/devices?limit=${state.deviceLimit}&offset=${state.deviceOffset}`);state.deviceTotal=d.total;
+    const d=await api(`/api/admin/devices?limit=${state.deviceLimit}&offset=${state.deviceOffset}&sort=${encodeURIComponent(state.deviceSort)}`);state.deviceTotal=d.total;
     renderDevices(d.items||[]);$('deviceTotal').textContent=`共 ${d.total} 台设备`;
     const start=d.total?state.deviceOffset+1:0,end=Math.min(state.deviceOffset+state.deviceLimit,d.total);
     $('devicePage').textContent=`${start}–${end} / ${d.total}`;$('prevDevices').disabled=state.deviceOffset<=0;$('nextDevices').disabled=state.deviceOffset+state.deviceLimit>=d.total;
@@ -94,16 +102,20 @@
   async function loadAll(){
     state.token=$('adminToken').value.trim();if(!state.token){setStatus('请先输入 ADMIN_TOKEN。',true);return;}
     $('load').disabled=true;setStatus('正在验证令牌并读取 MySQL 统计…');
-    try{sessionStorage.setItem('lawStudyAdminToken',state.token);const [overview]=await Promise.all([api('/api/admin/overview')]);renderMetrics(overview);await Promise.all([loadUsers(),loadDevices(),loadFeedback()]);setStatus('验证成功。后台统计已从 MySQL 实时读取。');}
+    try{const [overview]=await Promise.all([api('/api/admin/overview')]);localStorage.setItem('lawStudyAdminToken',state.token);renderMetrics(overview);await Promise.all([loadUsers(),loadDevices(),loadFeedback()]);setStatus('验证成功。后台统计已从 MySQL 实时读取。');}
     catch(e){setStatus(e.message,true);$('metrics').innerHTML='<div class="empty">无法读取数据</div>';$('users').innerHTML='<tr><td colspan="11" class="empty">请检查令牌或服务端日志</td></tr>';}
     finally{$('load').disabled=false;}
   }
   $('load').onclick=loadAll;
-  $('forget').onclick=()=>{sessionStorage.removeItem('lawStudyAdminToken');state.token='';$('adminToken').value='';setStatus('已清除当前标签页中的令牌。');};
+  $('forget').onclick=()=>{localStorage.removeItem('lawStudyAdminToken');state.token='';$('adminToken').value='';setStatus('已清除当前浏览器保存的令牌。');};
   $('prev').onclick=async()=>{state.offset=Math.max(0,state.offset-state.limit);try{await loadUsers();}catch(e){setStatus(e.message,true);}};
   $('next').onclick=async()=>{state.offset+=state.limit;try{await loadUsers();}catch(e){setStatus(e.message,true);}};
   $('prevDevices').onclick=async()=>{state.deviceOffset=Math.max(0,state.deviceOffset-state.deviceLimit);try{await loadDevices();}catch(e){setStatus(e.message,true);}};
   $('nextDevices').onclick=async()=>{state.deviceOffset+=state.deviceLimit;try{await loadDevices();}catch(e){setStatus(e.message,true);}};
+  $('userSort').onchange=async()=>{state.sort=$('userSort').value;state.offset=0;try{await loadUsers();}catch(e){setStatus(e.message,true);}};
+  $('userPageSize').onchange=async()=>{state.limit=Number($('userPageSize').value)||20;state.offset=0;try{await loadUsers();}catch(e){setStatus(e.message,true);}};
+  $('deviceSort').onchange=async()=>{state.deviceSort=$('deviceSort').value;state.deviceOffset=0;try{await loadDevices();}catch(e){setStatus(e.message,true);}};
+  $('devicePageSize').onchange=async()=>{state.deviceLimit=Number($('devicePageSize').value)||20;state.deviceOffset=0;try{await loadDevices();}catch(e){setStatus(e.message,true);}};
   $('refreshFeedback').onclick=async()=>{try{await loadFeedback();setStatus('反馈列表已刷新。');}catch(e){setStatus(e.message,true);}};
   $('feedback').addEventListener('click',async e=>{const b=e.target.closest('[data-feedback]');if(!b)return;try{await api('/api/admin/feedback/'+encodeURIComponent(b.dataset.feedback),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:b.dataset.status})});await loadFeedback();setStatus('反馈状态已更新。');}catch(err){setStatus(err.message,true);}});
   $('users').addEventListener('click',async e=>{const recovery=e.target.closest('[data-recovery-user]');if(recovery){if(!confirm('将立即生成新的永久设备连接码，旧连接码立即失效。请确认用户身份，并通过安全渠道把新码交给用户。继续吗？'))return;try{const d=await api('/api/admin/users/'+encodeURIComponent(recovery.dataset.recoveryUser)+'/recovery-code',{method:'POST'});prompt('新的永久设备连接码（仅显示这一次，请立即复制并安全交给用户）：',d.recovery_code);setStatus('已重置连接码。旧码已失效，新码请立即交给用户。');}catch(err){setStatus(err.message,true);}return;}const b=e.target.closest('[data-study-user]');if(!b)return;const current=(Number(b.dataset.studyMs)||0)/60000;const value=prompt('设置该用户的累计学习时长（分钟），可填写小数：',String(current.toFixed(1)));if(value===null)return;const minutes=Number(value);if(!Number.isFinite(minutes)||minutes<0){setStatus('学习时长必须是非负数字。',true);return;}try{await api('/api/admin/users/'+encodeURIComponent(b.dataset.studyUser)+'/study-time',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({total_ms:Math.round(minutes*60000)})});await loadUsers();setStatus('学习时长已修改。');}catch(err){setStatus(err.message,true);}});

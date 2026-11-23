@@ -42,7 +42,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.0.5"
+const currentAppVersion = "1.0.6"
 
 type appUpdateRelease struct {
 	Version    string   `json:"version"`
@@ -110,12 +110,21 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
-		Version:    currentAppVersion,
+		Version:    "1.0.5",
 		Date:       "2026-11-22",
 		Title:      "简答题职权结构图",
 		Highlights: []string{"简答题第一题", "公安机关刑事诉讼职权"},
 		Items: []string{
-			"在简答题第一题的答案解析中加入公安机关刑事诉讼基本职权 SVG 结构图，支持桌面和手机屏幕自适应显示。",
+			"在简答题第一题的答案解析中加入公安机关刑事诉讼基本职权 SVG 结构图。",
+		},
+	},
+	{
+		Version:    currentAppVersion,
+		Date:       "2026-11-23",
+		Title:      "管理员列表管理优化",
+		Highlights: []string{"管理员后台", "列表管理"},
+		Items: []string{
+			"管理员后台优化列表排序、分页和设备信息显示。",
 		},
 	},
 }
@@ -236,7 +245,7 @@ func (s *Server) createAnonymous(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	if _, err = tx.ExecContext(r.Context(), `INSERT INTO devices(id,user_id,token_hash,created_at,last_seen) VALUES(?,?,?,?,?)`, deviceID, userID, hash(token), now, now); err != nil {
+	if _, err = tx.ExecContext(r.Context(), `INSERT INTO devices(id,user_id,token_hash,created_at,last_seen,user_agent) VALUES(?,?,?,?,?,?)`, deviceID, userID, hash(token), now, now, requestUserAgent(r)); err != nil {
 		internalError(w, err)
 		return
 	}
@@ -414,6 +423,14 @@ func (s *Server) optionalAuth(next http.Handler) http.Handler {
 	})
 }
 
+func requestUserAgent(r *http.Request) string {
+	userAgent := strings.ToValidUTF8(strings.TrimSpace(r.UserAgent()), "")
+	if len(userAgent) > 512 {
+		userAgent = strings.ToValidUTF8(userAgent[:512], "")
+	}
+	return userAgent
+}
+
 func (s *Server) authenticate(r *http.Request) (identity, error) {
 	header := strings.TrimSpace(r.Header.Get("Authorization"))
 	if !strings.HasPrefix(header, "Bearer ") {
@@ -428,7 +445,9 @@ func (s *Server) authenticate(r *http.Request) (identity, error) {
 	if err != nil {
 		return identity{}, err
 	}
-	_, _ = s.DB.ExecContext(r.Context(), `UPDATE devices SET last_seen=? WHERE id=? AND last_seen<?`, time.Now().UnixMilli(), id.DeviceID, time.Now().Add(-5*time.Minute).UnixMilli())
+	now := time.Now().UnixMilli()
+	userAgent := requestUserAgent(r)
+	_, _ = s.DB.ExecContext(r.Context(), `UPDATE devices SET last_seen=?,user_agent=? WHERE id=? AND (last_seen<? OR user_agent<>?)`, now, userAgent, id.DeviceID, now-5*60*1000, userAgent)
 	return id, nil
 }
 
@@ -1247,13 +1266,24 @@ func (s *Server) adminUsers(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
 	if limit < 1 || limit > 100 {
-		limit = 50
+		limit = 20
 	}
 	offset, _ := strconv.Atoi(r.URL.Query().Get("offset"))
 	if offset < 0 {
 		offset = 0
 	} else if offset > 10_000_000 {
 		offset = 10_000_000
+	}
+	sortOrder := "last_seen DESC, u.created_at DESC, u.id ASC"
+	switch r.URL.Query().Get("sort") {
+	case "last_seen_asc":
+		sortOrder = "last_seen ASC, u.created_at ASC, u.id ASC"
+	case "study_time_desc":
+		sortOrder = "study_time_ms DESC, last_seen DESC, u.id ASC"
+	case "created_at_desc":
+		sortOrder = "u.created_at DESC, u.id ASC"
+	case "created_at_asc":
+		sortOrder = "u.created_at ASC, u.id ASC"
 	}
 	var total int64
 	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM users`).Scan(&total); err != nil {
@@ -1264,7 +1294,7 @@ func (s *Server) adminUsers(w http.ResponseWriter, r *http.Request) {
 		(SELECT COUNT(*) FROM devices d WHERE d.user_id=u.id),
 		(SELECT COALESCE(MAX(last_seen),0) FROM devices d WHERE d.user_id=u.id),
 		COALESCE((SELECT total_ms FROM study_time st WHERE st.user_id=u.id),0)
-		FROM users u ORDER BY u.created_at DESC LIMIT ? OFFSET ?`, limit, offset)
+		FROM users u ORDER BY `+sortOrder+` LIMIT ? OFFSET ?`, limit, offset)
 	if err != nil {
 		internalError(w, err)
 		return
@@ -1319,14 +1349,26 @@ func (s *Server) adminDevices(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 	defer cancel()
 	limit, offset := pageArgs(r)
+	if strings.TrimSpace(r.URL.Query().Get("limit")) == "" {
+		limit = 20
+	}
+	sortOrder := "d.last_seen DESC, d.created_at DESC, d.id ASC"
+	switch r.URL.Query().Get("sort") {
+	case "last_seen_asc":
+		sortOrder = "d.last_seen ASC, d.created_at ASC, d.id ASC"
+	case "created_at_desc":
+		sortOrder = "d.created_at DESC, d.id ASC"
+	case "created_at_asc":
+		sortOrder = "d.created_at ASC, d.id ASC"
+	}
 	var total int64
 	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM devices`).Scan(&total); err != nil {
 		internalError(w, err)
 		return
 	}
-	rows, err := s.DB.QueryContext(ctx, `SELECT d.id,d.user_id,u.nickname,COALESCE(u.email,''),d.created_at,d.last_seen
+	rows, err := s.DB.QueryContext(ctx, `SELECT d.id,d.user_id,u.nickname,COALESCE(u.email,''),d.created_at,d.last_seen,d.user_agent
 		FROM devices d JOIN users u ON u.id=d.user_id
-		ORDER BY d.last_seen DESC,d.created_at DESC LIMIT ? OFFSET ?`, limit, offset)
+		ORDER BY `+sortOrder+` LIMIT ? OFFSET ?`, limit, offset)
 	if err != nil {
 		internalError(w, err)
 		return
@@ -1339,11 +1381,12 @@ func (s *Server) adminDevices(w http.ResponseWriter, r *http.Request) {
 		Email     string `json:"email"`
 		CreatedAt int64  `json:"created_at"`
 		LastSeen  int64  `json:"last_seen"`
+		UserAgent string `json:"user_agent"`
 	}
 	items := make([]adminDevice, 0, limit)
 	for rows.Next() {
 		var item adminDevice
-		if err := rows.Scan(&item.ID, &item.UserID, &item.Nickname, &item.Email, &item.CreatedAt, &item.LastSeen); err != nil {
+		if err := rows.Scan(&item.ID, &item.UserID, &item.Nickname, &item.Email, &item.CreatedAt, &item.LastSeen, &item.UserAgent); err != nil {
 			internalError(w, err)
 			return
 		}

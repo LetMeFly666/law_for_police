@@ -50,6 +50,7 @@ func migrate(ctx context.Context, db *sql.DB) error {
 			token_hash CHAR(64) NOT NULL UNIQUE,
 			created_at BIGINT NOT NULL,
 			last_seen BIGINT NOT NULL,
+			user_agent VARCHAR(512) NOT NULL DEFAULT '',
 			KEY idx_devices_user (user_id),
 			CONSTRAINT fk_devices_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
@@ -143,6 +144,7 @@ func migrate(ctx context.Context, db *sql.DB) error {
 		{"users", "sync_version", "ALTER TABLE users ADD COLUMN sync_version BIGINT NOT NULL DEFAULT 0"},
 		{"users", "recovery_code_ciphertext", "ALTER TABLE users ADD COLUMN recovery_code_ciphertext TEXT NULL"},
 		{"users", "last_seen_app_version", "ALTER TABLE users ADD COLUMN last_seen_app_version VARCHAR(32) NOT NULL DEFAULT '0.0.0'"},
+		{"devices", "user_agent", "ALTER TABLE devices ADD COLUMN user_agent VARCHAR(512) NOT NULL DEFAULT ''"},
 		{"user_items", "sync_version", "ALTER TABLE user_items ADD COLUMN sync_version BIGINT NOT NULL DEFAULT 0"},
 	} {
 		var count int
