@@ -43,7 +43,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.0.8"
+const currentAppVersion = "1.0.9"
 
 type appUpdateRelease struct {
 	Version    string   `json:"version"`
@@ -141,7 +141,7 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
-		Version:    currentAppVersion,
+		Version:    "1.0.8",
 		Date:       "2026-11-23",
 		Title:      "心得笔记与完整更新历史",
 		Highlights: []string{"心得与笔记双栏切换", "学习者心得交流", "版本更新历史"},
@@ -149,6 +149,16 @@ var appUpdateReleases = []appUpdateRelease{
 			"将原“我的心得”入口调整为“心得笔记”，在同一窗口内通过横向滑动切换公开心得和个人笔记；没有本人心得但有笔记时，默认打开笔记页。",
 			"心得列表优先展示本人发布的内容，再加载其他学习者的心得；两组内容均按点赞数量、发布时间排序。",
 			"页面底部增加版本号入口，可查看从早期版本至当前版本的完整更新历史，不受登录更新提示已读状态影响。",
+		},
+	},
+	{
+		Version:    currentAppVersion,
+		Date:       "2026-11-23",
+		Title:      "心得笔记状态记忆与选择题快捷键",
+		Highlights: []string{"记住手动选择的页签", "A/B/C/D 快捷键", "回车提交答案"},
+		Items: []string{
+			"同一页面未刷新期间，重新打开“心得笔记”会保留上次手动选择的心得或笔记页签；首次打开仍按内容情况自动选择默认页签。",
+			"做题模式下，单选题和多选题支持使用 A、B、C、D 选择或取消选项，按回车提交答案并核对；编辑输入内容、笔记或打开其他弹窗时快捷键不会触发。",
 		},
 	},
 }

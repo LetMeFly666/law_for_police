@@ -1,4 +1,4 @@
-const CACHE_NAME = 'law-study-shell-v12';
+const CACHE_NAME = 'law-study-shell-v13';
 const SHELL = [
   '/',
   '/app.js',
