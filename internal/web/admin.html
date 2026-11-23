@@ -13,7 +13,7 @@
     .auth{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{display:grid;gap:5px;flex:1 1 360px}.field label{font-size:12px;color:var(--muted)}input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font:inherit}
     button{border:1px solid var(--blue);background:var(--blue);color:white;font:inherit;font-weight:700;padding:10px 15px;border-radius:9px;cursor:pointer}button.secondary{background:white;color:var(--ink);border-color:var(--line)}button:disabled{opacity:.45;cursor:wait}
     .status{font-size:12px;color:var(--muted);margin-top:9px}.error{color:var(--red)}.metrics{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px}.metric{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fbfcff}.metric strong{display:block;font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums}.metric span{font-size:12px;color:var(--muted)}
-    .panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.panel-title h2{margin:0;font-size:16px}.list-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.list-controls label{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}.list-controls select{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;padding:6px 8px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:950px;font-size:12px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{position:sticky;top:0;background:#f8f9fc;color:#5e687c;font-weight:800;white-space:nowrap}.id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#68738a;font-size:11px;word-break:break-all;max-width:190px}.muted{color:var(--muted)}.verified{color:var(--green);font-weight:700}.pending{color:#a66a12;font-weight:700}.pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px}.pager span{font-size:12px;color:var(--muted)}.feedback-item{padding:12px 0;border-bottom:1px solid var(--line)}.feedback-item:last-child{border:0}.feedback-meta{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:11px;color:var(--muted)}.feedback-text{white-space:pre-wrap;margin:6px 0;font-size:13px}.feedback-actions{display:flex;gap:6px;flex-wrap:wrap}.feedback-actions button{padding:6px 9px;font-size:11px}.feedback-actions button.secondary{background:#fff}.empty{padding:22px;text-align:center;color:var(--muted)}
+    .panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.panel-title h2{margin:0;font-size:16px}.list-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.list-controls label{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}.list-controls select{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;padding:6px 8px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:950px;font-size:12px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{position:sticky;top:0;background:#f8f9fc;color:#5e687c;font-weight:800;white-space:nowrap}.id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#68738a;font-size:11px;word-break:break-all;max-width:190px}.muted{color:var(--muted)}.verified{color:var(--green);font-weight:700}.pending{color:#a66a12;font-weight:700}.pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}.page-size{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}.page-size select{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;padding:6px 8px}.sort-button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:inherit;padding:0;font:inherit;font-weight:800;white-space:nowrap}.sort-button:hover{color:var(--blue)}.sort-arrow{display:inline-block;min-width:10px;color:#8b95a8;font-size:11px;font-weight:900}.sort-button[aria-sort="ascending"] .sort-arrow,.sort-button[aria-sort="descending"] .sort-arrow{color:var(--blue)}.pager span{font-size:12px;color:var(--muted)}.feedback-item{padding:12px 0;border-bottom:1px solid var(--line)}.feedback-item:last-child{border:0}.feedback-meta{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;font-size:11px;color:var(--muted)}.feedback-text{white-space:pre-wrap;margin:6px 0;font-size:13px}.feedback-actions{display:flex;gap:6px;flex-wrap:wrap}.feedback-actions button{padding:6px 9px;font-size:11px}.feedback-actions button.secondary{background:#fff}.empty{padding:22px;text-align:center;color:var(--muted)}
     @media(max-width:850px){.wrap{padding:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.auth button{width:100%}}
   </style>
 </head>
@@ -33,14 +33,14 @@
       <div class="metrics" id="metrics"><div class="empty">输入 ADMIN_TOKEN 后加载</div></div>
     </section>
     <section class="panel">
-      <div class="panel-title"><h2>用户列表</h2><div class="list-controls"><span id="userTotal" class="muted"></span><label>排序 <select id="userSort"><option value="last_seen_desc">最近活跃优先</option><option value="last_seen_asc">最久未活跃优先</option><option value="study_time_desc">学习时长从多到少</option><option value="created_at_desc">注册时间从新到旧</option><option value="created_at_asc">注册时间从旧到新</option></select></label><label>每页 <select id="userPageSize"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select> 条</label></div></div>
-      <div class="table-wrap"><table><thead><tr><th>昵称 / 用户 ID</th><th>邮箱</th><th>创建时间</th><th>设备数</th><th>最近活跃</th><th>笔记题数</th><th>有圈画的题数</th><th>笔迹数</th><th>笔记数据大小</th><th>学习时长</th><th>管理</th></tr></thead><tbody id="users"><tr><td colspan="11" class="empty">尚未加载</td></tr></tbody></table></div>
-      <div class="pager"><button class="secondary" id="prev" disabled>上一页</button><span id="page">—</span><button class="secondary" id="next" disabled>下一页</button></div>
+      <div class="panel-title"><h2>用户列表</h2><span id="userTotal" class="muted"></span></div>
+      <div class="table-wrap"><table id="userTable"><thead><tr><th><button type="button" class="sort-button" data-user-sort="nickname" aria-sort="none">昵称 / 用户 ID <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-user-sort="email" aria-sort="none">邮箱 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-user-sort="created_at" aria-sort="none">创建时间 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-user-sort="devices" aria-sort="none">设备数 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-user-sort="last_seen" aria-sort="descending">最近活跃 <span class="sort-arrow">↓</span></button></th><th><button type="button" class="sort-button" data-user-sort="notes" aria-sort="none">笔记题数 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-user-sort="annotated_notes" aria-sort="none">有圈画的题数 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-user-sort="strokes" aria-sort="none">笔迹数 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-user-sort="note_bytes" aria-sort="none">笔记数据大小 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-user-sort="study_time_ms" aria-sort="none">学习时长 <span class="sort-arrow">↕</span></button></th><th>管理</th></tr></thead><tbody id="users"><tr><td colspan="11" class="empty">尚未加载</td></tr></tbody></table></div>
+      <div class="pager"><button class="secondary" id="prev" disabled>上一页</button><span id="page">—</span><label class="page-size">每页 <select id="userPageSize"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select> 条</label><button class="secondary" id="next" disabled>下一页</button></div>
     </section>
     <section class="panel">
-      <div class="panel-title"><h2>设备管理</h2><div class="list-controls"><span id="deviceTotal" class="muted"></span><label>排序 <select id="deviceSort"><option value="last_seen_desc">最近活跃优先</option><option value="last_seen_asc">最久未活跃优先</option><option value="created_at_desc">注册时间从新到旧</option><option value="created_at_asc">注册时间从旧到新</option></select></label><label>每页 <select id="devicePageSize"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select> 条</label></div></div>
-      <div class="table-wrap"><table><thead><tr><th>所属账号</th><th>邮箱</th><th>设备 ID</th><th>设备 / 浏览器</th><th>创建时间</th><th>最近活跃</th></tr></thead><tbody id="devices"><tr><td colspan="6" class="empty">尚未加载</td></tr></tbody></table></div>
-      <div class="pager"><button class="secondary" id="prevDevices" disabled>上一页</button><span id="devicePage">—</span><button class="secondary" id="nextDevices" disabled>下一页</button></div>
+      <div class="panel-title"><h2>设备管理</h2><span id="deviceTotal" class="muted"></span></div>
+      <div class="table-wrap"><table id="deviceTable"><thead><tr><th><button type="button" class="sort-button" data-device-sort="nickname" aria-sort="none">所属账号 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-device-sort="email" aria-sort="none">邮箱 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-device-sort="id" aria-sort="none">设备 ID <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-device-sort="user_agent" aria-sort="none">设备 / 浏览器 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-device-sort="created_at" aria-sort="none">创建时间 <span class="sort-arrow">↕</span></button></th><th><button type="button" class="sort-button" data-device-sort="last_seen" aria-sort="descending">最近活跃 <span class="sort-arrow">↓</span></button></th></tr></thead><tbody id="devices"><tr><td colspan="6" class="empty">尚未加载</td></tr></tbody></table></div>
+      <div class="pager"><button class="secondary" id="prevDevices" disabled>上一页</button><span id="devicePage">—</span><label class="page-size">每页 <select id="devicePageSize"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option><option value="100">100</option></select> 条</label><button class="secondary" id="nextDevices" disabled>下一页</button></div>
     </section>
     <section class="panel">
       <div class="panel-title"><h2>用户反馈</h2><button class="secondary" id="refreshFeedback">刷新反馈</button></div>
@@ -51,7 +51,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const state = {token:localStorage.getItem('lawStudyAdminToken')||'',offset:0,limit:20,total:0,sort:'last_seen_desc',deviceOffset:0,deviceLimit:20,deviceTotal:0,deviceSort:'last_seen_desc'};
-  $('adminToken').value=state.token;$('userSort').value=state.sort;$('userPageSize').value=String(state.limit);$('deviceSort').value=state.deviceSort;$('devicePageSize').value=String(state.deviceLimit);
+  $('adminToken').value=state.token;$('userPageSize').value=String(state.limit);$('devicePageSize').value=String(state.deviceLimit);
   function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function time(v){return v?new Date(v).toLocaleString():'—';}
   function duration(v){const m=Math.floor((Number(v)||0)/60000),h=Math.floor(m/60);return h?`${h} 小时 ${m%60} 分钟`:`${m} 分钟`;}
@@ -65,6 +65,20 @@
     return device+' · '+browser;
   }
   function setStatus(s,bad=false){$('status').textContent=s;$('status').classList.toggle('error',bad);}
+  function updateSortIndicators(kind,sort){
+    const match=sort.match(/_(asc|desc)$/),field=match?sort.slice(0,-match[0].length):'';
+    document.querySelectorAll(`[data-${kind}-sort]`).forEach(button=>{
+      const active=button.dataset[`${kind}Sort`]===field;
+      const arrow=button.querySelector('.sort-arrow');
+      if(arrow)arrow.textContent=active?(match[1]==='asc'?'↑':'↓'):'↕';
+      button.setAttribute('aria-sort',active?(match[1]==='asc'?'ascending':'descending'):'none');
+    });
+  }
+  function toggleSort(current,field){
+    if(current.startsWith(field+'_'))return current.endsWith('_asc')?field+'_desc':field+'_asc';
+    return field+(field==='nickname'||field==='email'?'_asc':'_desc');
+  }
+  updateSortIndicators('user',state.sort);updateSortIndicators('device',state.deviceSort);
   async function api(path,options={}){
     const res=await fetch(path,{...options,headers:{'X-Admin-Token':state.token,...(options.headers||{})}});
     let data={};try{data=await res.json();}catch{}
@@ -102,9 +116,24 @@
   async function loadAll(){
     state.token=$('adminToken').value.trim();if(!state.token){setStatus('请先输入 ADMIN_TOKEN。',true);return;}
     $('load').disabled=true;setStatus('正在验证令牌并读取 MySQL 统计…');
-    try{const [overview]=await Promise.all([api('/api/admin/overview')]);localStorage.setItem('lawStudyAdminToken',state.token);renderMetrics(overview);await Promise.all([loadUsers(),loadDevices(),loadFeedback()]);setStatus('验证成功。后台统计已从 MySQL 实时读取。');}
-    catch(e){setStatus(e.message,true);$('metrics').innerHTML='<div class="empty">无法读取数据</div>';$('users').innerHTML='<tr><td colspan="11" class="empty">请检查令牌或服务端日志</td></tr>';}
-    finally{$('load').disabled=false;}
+    try{
+      const overview=await api('/api/admin/overview');
+      localStorage.setItem('lawStudyAdminToken',state.token);
+      renderMetrics(overview);
+    }catch(e){
+      setStatus(e.message,true);$('metrics').innerHTML='<div class="empty">无法读取总体概况，请检查令牌或服务端日志</div>';$('load').disabled=false;return;
+    }
+    const results=await Promise.allSettled([loadUsers(),loadDevices(),loadFeedback()]);
+    const labels=['用户列表','设备列表','反馈列表'],failures=[];
+    results.forEach((result,index)=>{
+      if(result.status!=='rejected')return;
+      failures.push(labels[index]+'：'+result.reason.message);
+      if(index===0)$('users').innerHTML=`<tr><td colspan="11" class="empty">${esc(result.reason.message)}</td></tr>`;
+      if(index===1)$('devices').innerHTML=`<tr><td colspan="6" class="empty">${esc(result.reason.message)}</td></tr>`;
+      if(index===2)$('feedback').innerHTML=`<div class="empty">${esc(result.reason.message)}</div>`;
+    });
+    setStatus(failures.length?'总体概况已读取，但'+failures.join('；'):'验证成功。后台统计已从 MySQL 实时读取。',failures.length>0);
+    $('load').disabled=false;
   }
   $('load').onclick=loadAll;
   $('forget').onclick=()=>{localStorage.removeItem('lawStudyAdminToken');state.token='';$('adminToken').value='';setStatus('已清除当前浏览器保存的令牌。');};
@@ -112,9 +141,9 @@
   $('next').onclick=async()=>{state.offset+=state.limit;try{await loadUsers();}catch(e){setStatus(e.message,true);}};
   $('prevDevices').onclick=async()=>{state.deviceOffset=Math.max(0,state.deviceOffset-state.deviceLimit);try{await loadDevices();}catch(e){setStatus(e.message,true);}};
   $('nextDevices').onclick=async()=>{state.deviceOffset+=state.deviceLimit;try{await loadDevices();}catch(e){setStatus(e.message,true);}};
-  $('userSort').onchange=async()=>{state.sort=$('userSort').value;state.offset=0;try{await loadUsers();}catch(e){setStatus(e.message,true);}};
+  $('userTable').addEventListener('click',async e=>{const b=e.target.closest('[data-user-sort]');if(!b)return;state.sort=toggleSort(state.sort,b.dataset.userSort);state.offset=0;updateSortIndicators('user',state.sort);try{await loadUsers();}catch(err){setStatus(err.message,true);}});
+  $('deviceTable').addEventListener('click',async e=>{const b=e.target.closest('[data-device-sort]');if(!b)return;state.deviceSort=toggleSort(state.deviceSort,b.dataset.deviceSort);state.deviceOffset=0;updateSortIndicators('device',state.deviceSort);try{await loadDevices();}catch(err){setStatus(err.message,true);}});
   $('userPageSize').onchange=async()=>{state.limit=Number($('userPageSize').value)||20;state.offset=0;try{await loadUsers();}catch(e){setStatus(e.message,true);}};
-  $('deviceSort').onchange=async()=>{state.deviceSort=$('deviceSort').value;state.deviceOffset=0;try{await loadDevices();}catch(e){setStatus(e.message,true);}};
   $('devicePageSize').onchange=async()=>{state.deviceLimit=Number($('devicePageSize').value)||20;state.deviceOffset=0;try{await loadDevices();}catch(e){setStatus(e.message,true);}};
   $('refreshFeedback').onclick=async()=>{try{await loadFeedback();setStatus('反馈列表已刷新。');}catch(e){setStatus(e.message,true);}};
   $('feedback').addEventListener('click',async e=>{const b=e.target.closest('[data-feedback]');if(!b)return;try{await api('/api/admin/feedback/'+encodeURIComponent(b.dataset.feedback),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:b.dataset.status})});await loadFeedback();setStatus('反馈状态已更新。');}catch(err){setStatus(err.message,true);}});

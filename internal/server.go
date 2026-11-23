@@ -20,6 +20,7 @@ import (
 	"net/http"
 	"net/mail"
 	"net/smtp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -42,7 +43,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.0.6"
+const currentAppVersion = "1.0.7"
 
 type appUpdateRelease struct {
 	Version    string   `json:"version"`
@@ -119,7 +120,7 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
-		Version:    currentAppVersion,
+		Version:    "1.0.6",
 		Date:       "2026-11-23",
 		Title:      "简答题第一题 SVG 显示优化",
 		Highlights: []string{"简答题第一题 SVG", "透明背景", "宽度自适应"},
@@ -127,6 +128,16 @@ var appUpdateReleases = []appUpdateRelease{
 			"职权结构图最外层背景改为透明，图中各职权分区的颜色保持不变。",
 			"SVG 最大宽度限制为 640px，在较窄屏幕上仍会自适应缩放。",
 			"管理员界面简要优化：令牌持久保存，用户和设备列表支持排序、分页，并补充设备类型信息。",
+		},
+	},
+	{
+		Version:    currentAppVersion,
+		Date:       "2026-11-23",
+		Title:      "管理员列表排序与分页修复",
+		Highlights: []string{"管理员列表", "表头排序", "分页控件"},
+		Items: []string{
+			"修复管理员用户列表排序查询，避免因数据库字段别名不匹配导致列表加载失败。",
+			"用户和设备列表改为点击表头箭头切换升降序，每页数量选择移至上一页和下一页之间。",
 		},
 	},
 }
@@ -1109,6 +1120,120 @@ type adminNoteStats struct {
 	bytes          int64
 }
 
+type adminUser struct {
+	ID             string `json:"id"`
+	Nickname       string `json:"nickname"`
+	Email          string `json:"email"`
+	EmailVerified  bool   `json:"email_verified"`
+	CreatedAt      int64  `json:"created_at"`
+	Devices        int    `json:"devices"`
+	LastSeen       int64  `json:"last_seen"`
+	Notes          int    `json:"notes"`
+	AnnotatedNotes int    `json:"annotated_notes"`
+	Strokes        int    `json:"strokes"`
+	NoteBytes      int64  `json:"note_bytes"`
+	StudyTimeMS    int64  `json:"study_time_ms"`
+}
+
+type adminDevice struct {
+	ID        string `json:"id"`
+	UserID    string `json:"user_id"`
+	Nickname  string `json:"nickname"`
+	Email     string `json:"email"`
+	CreatedAt int64  `json:"created_at"`
+	LastSeen  int64  `json:"last_seen"`
+	UserAgent string `json:"user_agent"`
+}
+
+// sortAdminUsers sorts every data column shown in the user table. The admin
+// list is already scanning all note records to calculate per-user statistics,
+// so sorting the enriched result in memory keeps pagination and sorting
+// consistent for derived note counters as well as database-backed fields.
+func sortAdminUsers(items []adminUser, key string) {
+	desc := strings.HasSuffix(key, "_desc")
+	field := strings.TrimSuffix(strings.TrimSuffix(key, "_desc"), "_asc")
+	allowed := map[string]bool{
+		"nickname": true, "email": true, "created_at": true, "devices": true,
+		"last_seen": true, "notes": true, "annotated_notes": true,
+		"strokes": true, "note_bytes": true, "study_time_ms": true,
+	}
+	if !allowed[field] {
+		field, desc = "last_seen", true
+	}
+	sort.SliceStable(items, func(i, j int) bool {
+		a, b := items[i], items[j]
+		cmp := 0
+		switch field {
+		case "nickname":
+			cmp = strings.Compare(strings.ToLower(a.Nickname), strings.ToLower(b.Nickname))
+		case "email":
+			cmp = strings.Compare(strings.ToLower(a.Email), strings.ToLower(b.Email))
+		case "created_at":
+			cmp = compareInt64(a.CreatedAt, b.CreatedAt)
+		case "devices":
+			cmp = compareInt64(int64(a.Devices), int64(b.Devices))
+		case "last_seen":
+			cmp = compareInt64(a.LastSeen, b.LastSeen)
+		case "notes":
+			cmp = compareInt64(int64(a.Notes), int64(b.Notes))
+		case "annotated_notes":
+			cmp = compareInt64(int64(a.AnnotatedNotes), int64(b.AnnotatedNotes))
+		case "strokes":
+			cmp = compareInt64(int64(a.Strokes), int64(b.Strokes))
+		case "note_bytes":
+			cmp = compareInt64(a.NoteBytes, b.NoteBytes)
+		case "study_time_ms":
+			cmp = compareInt64(a.StudyTimeMS, b.StudyTimeMS)
+		}
+		if cmp == 0 {
+			return a.ID < b.ID
+		}
+		if desc {
+			return cmp > 0
+		}
+		return cmp < 0
+	})
+}
+
+func compareInt64(a, b int64) int {
+	if a < b {
+		return -1
+	}
+	if a > b {
+		return 1
+	}
+	return 0
+}
+
+func adminDeviceOrder(key string) string {
+	switch key {
+	case "nickname_asc":
+		return "u.nickname ASC, d.id ASC"
+	case "nickname_desc":
+		return "u.nickname DESC, d.id ASC"
+	case "email_asc":
+		return "COALESCE(u.email,'') ASC, d.id ASC"
+	case "email_desc":
+		return "COALESCE(u.email,'') DESC, d.id ASC"
+	case "id_asc":
+		return "d.id ASC"
+	case "id_desc":
+		return "d.id DESC"
+	case "user_agent_asc":
+		return "d.user_agent ASC, d.id ASC"
+	case "user_agent_desc":
+		return "d.user_agent DESC, d.id ASC"
+	case "created_at_asc":
+		return "d.created_at ASC, d.id ASC"
+	case "created_at_desc":
+		return "d.created_at DESC, d.id ASC"
+	case "last_seen_asc":
+		return "d.last_seen ASC, d.id ASC"
+	default:
+		return "d.last_seen DESC, d.id ASC"
+	}
+}
+
 // collectAdminNoteStats counts one logical note per question. The v1 `note:`
 // record is still recognized, while current clients store text and strokes
 // independently to prevent editing one from overwriting the other.
@@ -1264,7 +1389,7 @@ func (s *Server) adminOverview(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) adminUsers(w http.ResponseWriter, r *http.Request) {
-	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
 	if limit < 1 || limit > 100 {
@@ -1276,46 +1401,16 @@ func (s *Server) adminUsers(w http.ResponseWriter, r *http.Request) {
 	} else if offset > 10_000_000 {
 		offset = 10_000_000
 	}
-	sortOrder := "last_seen DESC, u.created_at DESC, u.id ASC"
-	switch r.URL.Query().Get("sort") {
-	case "last_seen_asc":
-		sortOrder = "last_seen ASC, u.created_at ASC, u.id ASC"
-	case "study_time_desc":
-		sortOrder = "study_time_ms DESC, last_seen DESC, u.id ASC"
-	case "created_at_desc":
-		sortOrder = "u.created_at DESC, u.id ASC"
-	case "created_at_asc":
-		sortOrder = "u.created_at ASC, u.id ASC"
-	}
-	var total int64
-	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM users`).Scan(&total); err != nil {
-		internalError(w, err)
-		return
-	}
 	rows, err := s.DB.QueryContext(ctx, `SELECT u.id,u.nickname,COALESCE(u.email,''),u.email_verified,u.created_at,
 		(SELECT COUNT(*) FROM devices d WHERE d.user_id=u.id),
-		(SELECT COALESCE(MAX(last_seen),0) FROM devices d WHERE d.user_id=u.id),
+		(SELECT COALESCE(MAX(d.last_seen),0) FROM devices d WHERE d.user_id=u.id),
 		COALESCE((SELECT total_ms FROM study_time st WHERE st.user_id=u.id),0)
-		FROM users u ORDER BY `+sortOrder+` LIMIT ? OFFSET ?`, limit, offset)
+		FROM users u`)
 	if err != nil {
 		internalError(w, err)
 		return
 	}
-	type adminUser struct {
-		ID             string `json:"id"`
-		Nickname       string `json:"nickname"`
-		Email          string `json:"email"`
-		EmailVerified  bool   `json:"email_verified"`
-		CreatedAt      int64  `json:"created_at"`
-		Devices        int    `json:"devices"`
-		LastSeen       int64  `json:"last_seen"`
-		Notes          int    `json:"notes"`
-		AnnotatedNotes int    `json:"annotated_notes"`
-		Strokes        int    `json:"strokes"`
-		NoteBytes      int64  `json:"note_bytes"`
-		StudyTimeMS    int64  `json:"study_time_ms"`
-	}
-	items := make([]adminUser, 0, limit)
+	items := make([]adminUser, 0)
 	for rows.Next() {
 		var item adminUser
 		if err := rows.Scan(&item.ID, &item.Nickname, &item.Email, &item.EmailVerified, &item.CreatedAt, &item.Devices, &item.LastSeen, &item.StudyTimeMS); err != nil {
@@ -1344,7 +1439,17 @@ func (s *Server) adminUsers(w http.ResponseWriter, r *http.Request) {
 			items[i].NoteBytes = stat.bytes
 		}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"total": total, "limit": limit, "offset": offset, "items": items})
+	sortAdminUsers(items, r.URL.Query().Get("sort"))
+	total := len(items)
+	start := offset
+	if start > total {
+		start = total
+	}
+	end := start + limit
+	if end > total {
+		end = total
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"total": total, "limit": limit, "offset": offset, "items": items[start:end]})
 }
 
 func (s *Server) adminDevices(w http.ResponseWriter, r *http.Request) {
@@ -1354,15 +1459,7 @@ func (s *Server) adminDevices(w http.ResponseWriter, r *http.Request) {
 	if strings.TrimSpace(r.URL.Query().Get("limit")) == "" {
 		limit = 20
 	}
-	sortOrder := "d.last_seen DESC, d.created_at DESC, d.id ASC"
-	switch r.URL.Query().Get("sort") {
-	case "last_seen_asc":
-		sortOrder = "d.last_seen ASC, d.created_at ASC, d.id ASC"
-	case "created_at_desc":
-		sortOrder = "d.created_at DESC, d.id ASC"
-	case "created_at_asc":
-		sortOrder = "d.created_at ASC, d.id ASC"
-	}
+	sortOrder := adminDeviceOrder(r.URL.Query().Get("sort"))
 	var total int64
 	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) FROM devices`).Scan(&total); err != nil {
 		internalError(w, err)
@@ -1376,15 +1473,6 @@ func (s *Server) adminDevices(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer rows.Close()
-	type adminDevice struct {
-		ID        string `json:"id"`
-		UserID    string `json:"user_id"`
-		Nickname  string `json:"nickname"`
-		Email     string `json:"email"`
-		CreatedAt int64  `json:"created_at"`
-		LastSeen  int64  `json:"last_seen"`
-		UserAgent string `json:"user_agent"`
-	}
 	items := make([]adminDevice, 0, limit)
 	for rows.Next() {
 		var item adminDevice
