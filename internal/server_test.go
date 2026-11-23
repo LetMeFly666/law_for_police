@@ -6,6 +6,40 @@ import (
 	"testing"
 )
 
+func TestSortAdminUsersSupportsEveryDisplayedDataColumn(t *testing.T) {
+	items := []adminUser{
+		{ID: "b", Nickname: "Bob", Email: "b@example.com", CreatedAt: 20, Devices: 2, LastSeen: 200, Notes: 1, AnnotatedNotes: 0, Strokes: 3, NoteBytes: 30, StudyTimeMS: 300},
+		{ID: "a", Nickname: "Alice", Email: "a@example.com", CreatedAt: 10, Devices: 1, LastSeen: 100, Notes: 2, AnnotatedNotes: 1, Strokes: 4, NoteBytes: 40, StudyTimeMS: 400},
+	}
+	cases := []struct{ key, wantFirst string }{
+		{"nickname_asc", "a"}, {"email_desc", "b"}, {"created_at_desc", "b"},
+		{"devices_asc", "a"}, {"last_seen_desc", "b"}, {"notes_desc", "a"},
+		{"annotated_notes_desc", "a"}, {"strokes_asc", "b"},
+		{"note_bytes_desc", "a"}, {"study_time_ms_asc", "b"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.key, func(t *testing.T) {
+			copyItems := append([]adminUser(nil), items...)
+			sortAdminUsers(copyItems, tc.key)
+			if copyItems[0].ID != tc.wantFirst {
+				t.Fatalf("sort %q first user = %q, want %q", tc.key, copyItems[0].ID, tc.wantFirst)
+			}
+		})
+	}
+}
+
+func TestAdminDeviceOrderUsesWhitelistedColumns(t *testing.T) {
+	if got := adminDeviceOrder("last_seen_asc"); got != "d.last_seen ASC, d.id ASC" {
+		t.Fatalf("adminDeviceOrder(last_seen_asc) = %q", got)
+	}
+	if got := adminDeviceOrder("id_desc"); got != "d.id DESC" {
+		t.Fatalf("adminDeviceOrder(id_desc) = %q", got)
+	}
+	if got := adminDeviceOrder("created_at; DROP TABLE users"); got != "d.last_seen DESC, d.id ASC" {
+		t.Fatalf("invalid sort key was not rejected: %q", got)
+	}
+}
+
 func TestCompareAppVersions(t *testing.T) {
 	cases := []struct {
 		a, b string
@@ -28,19 +62,19 @@ func TestCompareAppVersions(t *testing.T) {
 }
 
 func TestCurrentReleaseIncludesBetaAndStable(t *testing.T) {
-	if currentAppVersion != "1.0.2" {
-		t.Fatalf("currentAppVersion = %q, want 1.0.2", currentAppVersion)
+	if currentAppVersion != "1.0.8" {
+		t.Fatalf("currentAppVersion = %q, want 1.0.8", currentAppVersion)
 	}
 	updates := appUpdatesAfter("1.0.0")
-	if len(updates) != 2 || updates[0].Version != "1.0.1-beta" || updates[1].Version != "1.0.2" {
-		t.Fatalf("updates after 1.0.0 = %#v, want beta then stable release", updates)
+	if len(updates) != 8 || updates[0].Version != "1.0.1-beta" || updates[1].Version != "1.0.2" || updates[6].Version != "1.0.7" || updates[7].Version != "1.0.8" {
+		t.Fatalf("updates after 1.0.0 = %#v, want all eight releases from beta to 1.0.8", updates)
 	}
 	if len(updates[0].Highlights) == 0 || len(updates[1].Highlights) == 0 {
 		t.Fatal("both releases must provide focused highlight keywords")
 	}
 	show, markRead, pending := appUpdateClaim("1.0.0", true)
-	if !show || !markRead || len(pending) != 2 || pending[0].Version != "1.0.1-beta" || pending[1].Version != "1.0.2" {
-		t.Fatalf("claim after 1.0.0 = (%v, %v, %#v), want beta and stable release", show, markRead, pending)
+	if !show || !markRead || len(pending) != 8 || pending[0].Version != "1.0.1-beta" || pending[7].Version != "1.0.8" {
+		t.Fatalf("claim after 1.0.0 = (%v, %v, %#v), want all releases through 1.0.8", show, markRead, pending)
 	}
 }
 
@@ -155,7 +189,7 @@ func TestEmbeddedAdminPage(t *testing.T) {
 		t.Fatalf("GET /admin status = %d", w.Code)
 	}
 	body := w.Body.String()
-	for _, want := range []string{"法律学习本 · 管理后台", "ADMIN_TOKEN", "/api/admin/overview", "用户列表", "data-recovery-user", "重置连接码"} {
+	for _, want := range []string{"法律学习本 · 管理后台", "ADMIN_TOKEN", "/api/admin/overview", "用户列表", "data-recovery-user", "重置连接码", `data-user-sort="notes"`, `data-device-sort="user_agent"`, `id="userPageSize"`, `id="devicePageSize"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("embedded admin page missing %q", want)
 		}
@@ -296,5 +330,22 @@ func TestMasteredQuestionStaysMasteredAfterAnotherCorrectAnswer(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("app.js missing mastered-state behavior %q", want)
 		}
+	}
+}
+
+func TestExperiencePopularitySortOrder(t *testing.T) {
+	want := "likes_count DESC,e.created_at DESC,e.id DESC"
+	if experiencePopularityOrder != want {
+		t.Fatalf("experiencePopularityOrder = %q, want %q", experiencePopularityOrder, want)
+	}
+}
+
+func TestCommunityExperiencesRouteRequiresAuth(t *testing.T) {
+	s := NewServer(nil, Config{})
+	r := httptest.NewRequest("GET", "/api/experiences/community", nil)
+	w := httptest.NewRecorder()
+	s.Handler().ServeHTTP(w, r)
+	if w.Code != 401 {
+		t.Fatalf("GET /api/experiences/community without auth = %d, want 401; body=%s", w.Code, w.Body.String())
 	}
 }

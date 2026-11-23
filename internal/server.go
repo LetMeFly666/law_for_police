@@ -43,7 +43,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.0.7"
+const currentAppVersion = "1.0.8"
 
 type appUpdateRelease struct {
 	Version    string   `json:"version"`
@@ -131,13 +131,24 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
-		Version:    currentAppVersion,
+		Version:    "1.0.7",
 		Date:       "2026-11-23",
 		Title:      "管理员列表排序与分页修复",
 		Highlights: []string{"管理员列表", "表头排序", "分页控件"},
 		Items: []string{
 			"修复管理员用户列表排序查询，避免因数据库字段别名不匹配导致列表加载失败。",
 			"用户和设备列表改为点击表头箭头切换升降序，每页数量选择移至上一页和下一页之间。",
+		},
+	},
+	{
+		Version:    currentAppVersion,
+		Date:       "2026-11-23",
+		Title:      "心得笔记与完整更新历史",
+		Highlights: []string{"心得与笔记双栏切换", "学习者心得交流", "版本更新历史"},
+		Items: []string{
+			"将原“我的心得”入口调整为“心得笔记”，在同一窗口内通过横向滑动切换公开心得和个人笔记；没有本人心得但有笔记时，默认打开笔记页。",
+			"心得列表优先展示本人发布的内容，再加载其他学习者的心得；两组内容均按点赞数量、发布时间排序。",
+			"页面底部增加版本号入口，可查看从早期版本至当前版本的完整更新历史，不受登录更新提示已读状态影响。",
 		},
 	},
 }
@@ -188,6 +199,7 @@ func (s *Server) routes() {
 	s.Mux.Handle("POST /api/recovery/email/verify", s.requireAuth(http.HandlerFunc(s.verifyEmailRecovery)))
 	s.Mux.Handle("GET /api/experiences", s.optionalAuth(http.HandlerFunc(s.listExperiences)))
 	s.Mux.Handle("GET /api/experiences/mine", s.requireAuth(http.HandlerFunc(s.myExperiences)))
+	s.Mux.Handle("GET /api/experiences/community", s.requireAuth(http.HandlerFunc(s.communityExperiences)))
 	s.Mux.Handle("POST /api/experiences", s.requireAuth(http.HandlerFunc(s.createExperience)))
 	s.Mux.Handle("PATCH /api/experiences/", s.requireAuth(http.HandlerFunc(s.updateExperience)))
 	s.Mux.Handle("DELETE /api/experiences/", s.requireAuth(http.HandlerFunc(s.deleteExperience)))
@@ -770,6 +782,8 @@ func (s *Server) listExperiences(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": total, "limit": limit, "offset": offset})
 }
 
+const experiencePopularityOrder = "likes_count DESC,e.created_at DESC,e.id DESC"
+
 func (s *Server) myExperiences(w http.ResponseWriter, r *http.Request) {
 	id := getIdentity(r)
 	limit, offset := pageArgs(r)
@@ -778,9 +792,10 @@ func (s *Server) myExperiences(w http.ResponseWriter, r *http.Request) {
 		internalError(w, err)
 		return
 	}
-	rows, err := s.DB.QueryContext(r.Context(), `SELECT e.id,e.question_id,COALESCE(NULLIF(u.nickname,''),e.nickname),e.content,e.created_at,e.updated_at,
-		(SELECT COUNT(*) FROM experience_likes l WHERE l.experience_id=e.id),EXISTS(SELECT 1 FROM experience_likes ml WHERE ml.experience_id=e.id AND ml.user_id=?)
-		FROM experiences e JOIN users u ON u.id=e.user_id WHERE e.user_id=? ORDER BY e.created_at DESC LIMIT ? OFFSET ?`, id.UserID, id.UserID, limit, offset)
+	query := `SELECT e.id,e.question_id,COALESCE(NULLIF(u.nickname,''),e.nickname),e.content,e.created_at,e.updated_at,
+		(SELECT COUNT(*) FROM experience_likes l WHERE l.experience_id=e.id) AS likes_count,EXISTS(SELECT 1 FROM experience_likes ml WHERE ml.experience_id=e.id AND ml.user_id=?) AS liked_by_me
+		FROM experiences e JOIN users u ON u.id=e.user_id WHERE e.user_id=? ORDER BY ` + experiencePopularityOrder + ` LIMIT ? OFFSET ?`
+	rows, err := s.DB.QueryContext(r.Context(), query, id.UserID, id.UserID, limit, offset)
 	if err != nil {
 		internalError(w, err)
 		return
@@ -797,6 +812,47 @@ func (s *Server) myExperiences(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		items = append(items, map[string]any{"id": eid, "question_id": q, "nickname": n, "content": c, "created_at": at, "updated_at": updated, "likes_count": likes, "liked_by_me": liked})
+	}
+	if err := rows.Err(); err != nil {
+		internalError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items, "total": total, "limit": limit, "offset": offset})
+}
+
+// communityExperiences lists experiences published by other users. The client
+// loads this endpoint only after all of the current user's own experiences.
+func (s *Server) communityExperiences(w http.ResponseWriter, r *http.Request) {
+	id := getIdentity(r)
+	limit, offset := pageArgs(r)
+	var total int
+	if err := s.DB.QueryRowContext(r.Context(), `SELECT COUNT(*) FROM experiences WHERE user_id<>?`, id.UserID).Scan(&total); err != nil {
+		internalError(w, err)
+		return
+	}
+	query := `SELECT e.id,e.question_id,COALESCE(NULLIF(u.nickname,''),e.nickname),e.content,e.created_at,e.updated_at,
+		(SELECT COUNT(*) FROM experience_likes l WHERE l.experience_id=e.id) AS likes_count,
+		EXISTS(SELECT 1 FROM experience_likes ml WHERE ml.experience_id=e.id AND ml.user_id=?) AS liked_by_me,
+		(e.user_id=?) AS is_mine
+		FROM experiences e JOIN users u ON u.id=e.user_id WHERE e.user_id<>?
+		ORDER BY ` + experiencePopularityOrder + ` LIMIT ? OFFSET ?`
+	rows, err := s.DB.QueryContext(r.Context(), query, id.UserID, id.UserID, id.UserID, limit, offset)
+	if err != nil {
+		internalError(w, err)
+		return
+	}
+	defer rows.Close()
+	items := make([]map[string]any, 0, limit)
+	for rows.Next() {
+		var eid, q, nickname, content string
+		var created, updated int64
+		var likes int
+		var liked, isMine bool
+		if err := rows.Scan(&eid, &q, &nickname, &content, &created, &updated, &likes, &liked, &isMine); err != nil {
+			internalError(w, err)
+			return
+		}
+		items = append(items, map[string]any{"id": eid, "question_id": q, "nickname": nickname, "content": content, "created_at": created, "updated_at": updated, "likes_count": likes, "liked_by_me": liked, "is_mine": isMine})
 	}
 	if err := rows.Err(); err != nil {
 		internalError(w, err)
