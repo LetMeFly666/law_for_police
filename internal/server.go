@@ -121,10 +121,12 @@ var appUpdateReleases = []appUpdateRelease{
 	{
 		Version:    currentAppVersion,
 		Date:       "2026-11-23",
-		Title:      "管理员列表管理优化",
-		Highlights: []string{"管理员后台", "列表管理"},
+		Title:      "简答题第一题 SVG 显示优化",
+		Highlights: []string{"简答题第一题 SVG", "透明背景", "宽度自适应"},
 		Items: []string{
-			"管理员后台优化列表排序、分页和设备信息显示。",
+			"职权结构图最外层背景改为透明，图中各职权分区的颜色保持不变。",
+			"SVG 最大宽度限制为 640px，在较窄屏幕上仍会自适应缩放。",
+			"管理员界面简要优化：令牌持久保存，用户和设备列表支持排序、分页，并补充设备类型信息。",
 		},
 	},
 }
