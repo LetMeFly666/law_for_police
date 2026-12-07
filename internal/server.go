@@ -43,7 +43,8 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.1.0"
+const currentAppVersion = "1.2.0"
+const currentClientDataEpoch = "2026-12-07"
 
 type appUpdateRelease struct {
 	Version    string   `json:"version"`
@@ -164,13 +165,16 @@ var appUpdateReleases = []appUpdateRelease{
 	{
 		Version:    currentAppVersion,
 		Date:       "2026-12-07",
-		Title:      "新一轮考试题库与逐题参考来源",
-		Highlights: []string{"更新为114道新题", "补充答案解析", "增加参考来源"},
+		Title:      "新考试题库与本地数据重置",
+		Highlights: []string{"更新为114道新题", "本地数据重置", "旧客户端隔离"},
 		Items: []string{
 			"题库更新为单选30题、判断30题、多选20题、填空20题、简答10题、论述4题，共114题。",
 			"按新考试题目和参考答案重新整理答案、解析、助记和法律依据；对可公开核验的内容补充权威参考来源链接。",
 			"简答题和论述题补齐参考答案；对暂未找到公开原文的《公安发展“十五五”规划》相关内容明确标注待核对。",
 			"复核发现判断题第25题对训词出处的表述不准确，按原文核验结果标注并提示与随题答案表存在差异。",
+			"首次升级时清理本项目旧题库缓存、学习记录和登录凭据，旧浏览器按新用户重新初始化。",
+			"服务端拒绝旧版本客户端提交学习数据，避免旧缓存覆盖新账号。",
+			"首次打开显示法律考试旧数据恢复公告。",
 		},
 	},
 }
@@ -209,7 +213,7 @@ func securityHeaders(next http.Handler) http.Handler {
 func (s *Server) routes() {
 	s.Mux.HandleFunc("GET /api/health", s.health)
 	s.Mux.HandleFunc("POST /api/anonymous", s.createAnonymous)
-	s.Mux.Handle("POST /api/sync/exchange", s.requireAuth(http.HandlerFunc(s.syncExchange)))
+	s.Mux.Handle("POST /api/sync/exchange", s.requireAuth(requireCurrentClientDataEpoch(http.HandlerFunc(s.syncExchange))))
 	s.Mux.Handle("POST /api/app-updates/claim", s.requireAuth(http.HandlerFunc(s.claimAppUpdates)))
 	s.Mux.Handle("GET /api/app-updates/history", s.requireAuth(http.HandlerFunc(s.appUpdatesHistory)))
 	s.Mux.Handle("POST /api/sync/join", s.requireAuth(http.HandlerFunc(s.joinByRecoveryCode)))
@@ -228,7 +232,7 @@ func (s *Server) routes() {
 	s.Mux.Handle("POST /api/experiences/", s.requireAuth(http.HandlerFunc(s.toggleExperienceLike)))
 	s.Mux.Handle("GET /api/experiences/", s.optionalAuth(http.HandlerFunc(s.experienceLikes)))
 	s.Mux.Handle("GET /api/study-time", s.requireAuth(http.HandlerFunc(s.getStudyTime)))
-	s.Mux.Handle("POST /api/study-time", s.requireAuth(http.HandlerFunc(s.addStudyTime)))
+	s.Mux.Handle("POST /api/study-time", s.requireAuth(requireCurrentClientDataEpoch(http.HandlerFunc(s.addStudyTime))))
 	s.Mux.Handle("POST /api/feedback", s.optionalAuth(http.HandlerFunc(s.createFeedback)))
 	s.Mux.Handle("GET /api/feedback/mine", s.requireAuth(http.HandlerFunc(s.myFeedback)))
 	s.Mux.HandleFunc("GET /api/admin/overview", s.admin(s.adminOverview))
@@ -448,6 +452,19 @@ func (s *Server) appUpdatesHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"current_version": currentAppVersion, "releases": appUpdateReleases})
+}
+
+func requireCurrentClientDataEpoch(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("X-Law-Study-Data-Epoch") != currentClientDataEpoch {
+			writeJSON(w, http.StatusUpgradeRequired, map[string]any{
+				"detail":              "客户端版本过旧，请刷新页面或重新打开应用后再同步。",
+				"required_data_epoch": currentClientDataEpoch,
+			})
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (s *Server) requireAuth(next http.Handler) http.Handler {

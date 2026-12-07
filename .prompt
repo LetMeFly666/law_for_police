@@ -434,3 +434,33 @@ git tag -a v1.0.8 8551a62 -m "v1.0.8：整合心得与个人笔记，增加学�
 git tag -a v1.0.9 98f5425 -m "v1.0.9：记忆心得笔记手动选择的页签；单选题和多选题支持A/B/C/D快捷键及回车提交。"
 git push origin --tags
 ```
+
+
+
+
+
+
+还记得我之前让你开发的law_for_police背题系统吗？你好好回忆一下，我暂时停止了当前服务，准备重命名这个数据库（law_for_police-v1），然后重新创建一个空数据库。
+之前数据库是（和public出来的项目里的sql的名字有所不同）：
+CREATE DATABASE IF NOT EXISTS law_for_police
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER IF NOT EXISTS 'law_for_police'@'localhost' IDENTIFIED BY 'xxxx';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES
+  ON law_for_police.* TO 'law_for_police'@'localhost';
+FLUSH PRIVILEGES;
+
+这是因为新的考试来了，给你了新的题目和答案，你好好搜索一下每一道题（每一道题目都需要好好检索！），写好答案和解析，更新这个系统，以便我再次上线。
+
+
+
+
+
+
+现在有个问题，旧题库浏览器有缓存，更新题库后会导致本地缓存和服务端不一样，出现冲突。
+我重新清空了数据库，请你更新代码以解决这个问题，旧浏览器登录也要像新用户一样。
+并弹出一个更新公告：法律考试旧数据恢复请联系管理员Tisfy@qq.com
+
+
+
+

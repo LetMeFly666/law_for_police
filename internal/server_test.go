@@ -62,19 +62,19 @@ func TestCompareAppVersions(t *testing.T) {
 }
 
 func TestCurrentReleaseIncludesBetaAndStable(t *testing.T) {
-	if currentAppVersion != "1.0.8" {
-		t.Fatalf("currentAppVersion = %q, want 1.0.8", currentAppVersion)
+	if currentAppVersion != "1.2.0" {
+		t.Fatalf("currentAppVersion = %q, want 1.2.0", currentAppVersion)
 	}
 	updates := appUpdatesAfter("1.0.0")
-	if len(updates) != 8 || updates[0].Version != "1.0.1-beta" || updates[1].Version != "1.0.2" || updates[6].Version != "1.0.7" || updates[7].Version != "1.0.8" {
-		t.Fatalf("updates after 1.0.0 = %#v, want all eight releases from beta to 1.0.8", updates)
+	if len(updates) != 10 || updates[0].Version != "1.0.1-beta" || updates[1].Version != "1.0.2" || updates[8].Version != "1.0.9" || updates[9].Version != "1.2.0" {
+		t.Fatalf("updates after 1.0.0 = %#v, want all ten releases through 1.2.0", updates)
 	}
 	if len(updates[0].Highlights) == 0 || len(updates[1].Highlights) == 0 {
 		t.Fatal("both releases must provide focused highlight keywords")
 	}
 	show, markRead, pending := appUpdateClaim("1.0.0", true)
-	if !show || !markRead || len(pending) != 8 || pending[0].Version != "1.0.1-beta" || pending[7].Version != "1.0.8" {
-		t.Fatalf("claim after 1.0.0 = (%v, %v, %#v), want all releases through 1.0.8", show, markRead, pending)
+	if !show || !markRead || len(pending) != 10 || pending[0].Version != "1.0.1-beta" || pending[9].Version != "1.2.0" {
+		t.Fatalf("claim after 1.0.0 = (%v, %v, %#v), want all releases through 1.2.0", show, markRead, pending)
 	}
 }
 
@@ -103,6 +103,26 @@ func TestAppUpdatesAfterVersion(t *testing.T) {
 	show, markRead, pending = appUpdateClaim("0.0.0", true)
 	if !show || !markRead || len(pending) != 2 {
 		t.Fatalf("enabled update claim = (%v, %v, %#v), want both unseen releases", show, markRead, pending)
+	}
+}
+
+func TestRequireCurrentClientDataEpoch(t *testing.T) {
+	next := requireCurrentClientDataEpoch(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}))
+
+	stale := httptest.NewRecorder()
+	next.ServeHTTP(stale, httptest.NewRequest("POST", "/api/sync/exchange", nil))
+	if stale.Code != http.StatusUpgradeRequired {
+		t.Fatalf("stale client status = %d, want %d", stale.Code, http.StatusUpgradeRequired)
+	}
+
+	currentReq := httptest.NewRequest("POST", "/api/sync/exchange", nil)
+	currentReq.Header.Set("X-Law-Study-Data-Epoch", currentClientDataEpoch)
+	current := httptest.NewRecorder()
+	next.ServeHTTP(current, currentReq)
+	if current.Code != http.StatusNoContent {
+		t.Fatalf("current client status = %d, want %d", current.Code, http.StatusNoContent)
 	}
 }
 
@@ -157,7 +177,7 @@ func TestEmbeddedHomeContainsStudyAndRecoveryUI(t *testing.T) {
 		t.Fatalf("GET / status = %d", w.Code)
 	}
 	body := w.Body.String()
-	for _, want := range []string{"const BANK =", `src="/app.js"`, "永久设备连接码", "做题模式（默认）", "logoFullscreenToggle", "studyTime", "shuffleOptionsToggle", "showUpdatesToggle", "appUpdateModal"} {
+	for _, want := range []string{"const BANK =", `src="/app.js"`, "永久设备连接码", "做题模式（默认）", "logoFullscreenToggle", "studyTime", "shuffleOptionsToggle", "showUpdatesToggle", "appUpdateModal", "dataResetAnnouncement"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("embedded home page missing %q", want)
 		}
@@ -173,7 +193,7 @@ func TestEmbeddedAppScriptContainsDrawingAndStudyFeatures(t *testing.T) {
 		t.Fatalf("GET /app.js status = %d", w.Code)
 	}
 	body := w.Body.String()
-	for _, want := range []string{"本题圈画笔记", "画笔", "荧光笔", "撤销一笔", "恢复一笔", "清空本题圈画", "redoStack", "study-time", "loadMoreMyShares", "displayOptions", "optionOrderCache", "app-updates/claim"} {
+	for _, want := range []string{"本题圈画笔记", "画笔", "荧光笔", "撤销一笔", "恢复一笔", "清空本题圈画", "redoStack", "study-time", "loadMoreMyShares", "displayOptions", "optionOrderCache", "app-updates/claim", "CLIENT_DATA_EPOCH", "X-Law-Study-Data-Epoch", "法律考试旧数据恢复请联系管理员"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("embedded app script missing %q", want)
 		}

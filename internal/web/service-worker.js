@@ -1,4 +1,4 @@
-const CACHE_NAME = 'law-study-shell-v14';
+const CACHE_NAME = 'law-study-shell-v15';
 const SHELL = [
   '/',
   '/app.js',
@@ -13,7 +13,17 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('law-study-shell-') && key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const oldCaches = keys.filter(key => key.startsWith('law-study-shell-') && key !== CACHE_NAME);
+    await Promise.all(oldCaches.map(key => caches.delete(key)));
+    await self.clients.claim();
+    // Reload already-open tabs so an old JS bundle cannot keep writing stale study data.
+    if (oldCaches.length) {
+      const clients = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+      await Promise.all(clients.map(client => client.navigate(client.url).catch(() => null)));
+    }
+  })());
 });
 
 self.addEventListener('fetch', event => {
