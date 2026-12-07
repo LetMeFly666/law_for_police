@@ -84,50 +84,61 @@ for (const q of objective) {
   }
 }
 
-// Regression case 14: original ABD must track the new labels in both answer and prose.
-const q14 = bank.find(q => q.id === 'multi-14');
-context.optionOrderCache.set(q14.id, q14.options.map(option => option.key).reverse());
-const q14View = api.optionPresentation(q14);
-assert(q14View.answer === 'ACD', `multi-14 expected displayed answer ACD, got ${q14View.answer}`);
-assert(q14View.explanation.includes('正确选项为 ACD'), 'multi-14 compact ABD answer reference must be remapped');
-assert(q14View.explanation.includes('D：在地铁站内'), 'multi-14 A explanation must become D');
-assert(q14View.explanation.includes('C：在网络论坛'), 'multi-14 B explanation must become C');
-assert(q14View.explanation.includes('A：在医院候诊区'), 'multi-14 D explanation must become A');
-assert(q14View.memory.startsWith('ACD：'), 'multi-14 memory answer code must be remapped too');
+// Regression case: answer letters and prose references follow a reversed option order.
+const regression = {
+  id: 'regression-multi', type: '多选', answer: 'ABD',
+  options: [
+    {key:'A',text:'甲项'}, {key:'B',text:'乙项'},
+    {key:'C',text:'丙项'}, {key:'D',text:'丁项'},
+  ],
+  explanation: 'A：甲项；B：乙项；C：丙项；D：丁项。正确选项为 ABD。',
+  memory: 'ABD：记住甲乙丁三项。',
+  law: '测试依据',
+  sources: [{title:'测试参考来源',url:'https://example.com/source'}],
+};
+context.optionOrderCache.set(regression.id, regression.options.map(option => option.key).reverse());
+const regressionView = api.optionPresentation(regression);
+assert(regressionView.answer === 'ACD', `regression expected displayed answer ACD, got ${regressionView.answer}`);
+assert(regressionView.explanation.includes('正确选项为 ACD'), 'compact ABD answer reference must be remapped');
+assert(regressionView.explanation.includes('D：甲项'), 'A explanation must become D');
+assert(regressionView.explanation.includes('C：乙项'), 'B explanation must become C');
+assert(regressionView.explanation.includes('A：丁项'), 'D explanation must become A');
+assert(regressionView.memory.startsWith('ACD：'), 'memory answer code must be remapped too');
 
-// Ensure actual submission logic marks the converted answer as correct and rejects a wrong set.
-context.currentQ = () => q14;
+// Ensure actual submission logic marks the converted answer as correct and rejects stale labels.
+context.currentQ = () => regression;
 context.applySelfTest = (_q, correct) => { context.recordedCorrect = correct; };
 context.answerVisible = false;
 context.lastResult = null;
-context.selected = new Set(q14View.answer.split(''));
+context.selected = new Set(regressionView.answer.split(''));
 api.submitObjective();
-assert(context.lastResult === true && context.recordedCorrect === true, 'submitting all remapped correct labels should pass');
+assert(context.lastResult === true && context.recordedCorrect === true, 'submitting remapped correct labels should pass');
 context.answerVisible = false;
 context.lastResult = null;
 context.selected = new Set(['A', 'B', 'D']);
 api.submitObjective();
-assert(context.lastResult === false && context.recordedCorrect === false, 'submitting stale original labels should not accidentally pass');
+assert(context.lastResult === false && context.recordedCorrect === false, 'submitting stale original labels should not pass');
 
 // Rendered reference answer and explanation must carry the remapped labels too.
 const answerElement = { classList: { remove() {} }, innerHTML: '' };
 context.$ = () => answerElement;
 context.lastResult = null;
 vm.runInContext(extract('function renderAnswer(q){', 'function renderSelfCheck(q)'), context);
-context.renderAnswer(q14);
-for (const key of q14View.answer) {
-  const option = q14View.options.find(item => item.key === key);
+context.renderAnswer(regression);
+for (const key of regressionView.answer) {
+  const option = regressionView.options.find(item => item.key === key);
   assert(answerElement.innerHTML.includes(`${key}．${option.text}`), `rendered answer missing ${key} option content`);
 }
 assert(answerElement.innerHTML.includes('正确选项为 ACD'), 'rendered explanation should use remapped answer code');
+assert(answerElement.innerHTML.includes('href="https://example.com/source"') && answerElement.innerHTML.includes('测试参考来源'), 'reference sources should render as links');
 const memoryElement = { innerHTML: '' };
 context.$ = () => memoryElement;
 context.answerVisible = true;
 const memoryStart = source.indexOf('function renderMemory(q){');
 const memoryEnd = source.indexOf('\n', memoryStart);
 vm.runInContext(source.slice(memoryStart, memoryEnd), context);
-context.renderMemory(q14);
-assert(memoryElement.innerHTML.includes('ACD：') && memoryElement.innerHTML.includes('D堵塞'), 'rendered memory hook should use remapped option references');
+context.renderMemory(regression);
+assert(memoryElement.innerHTML.includes('ACD：') && memoryElement.innerHTML.includes('甲乙丁三项'), 'rendered memory hook should use remapped option references');
 
 // History contains only older versions, never versions already shown in this popup.
 const history = api.historyReleases(
@@ -143,4 +154,4 @@ function assert(condition, message) {
 }
 console.log(`PASS: ${checked} option permutations across ${objective.length} objective questions, answer judging, answer/explanation/memory remapping, and update-history de-duplication.`);
 console.log('Example: A=公平, B=自愿, C=愤怒 -> A=公平, B=愤怒, C=自愿; original AB -> displayed AC.');
-console.log('Question 14: original ABD -> displayed ACD under the deterministic reverse-order test.');
+console.log('Regression case: original ABD -> displayed ACD under the deterministic reverse-order test.');

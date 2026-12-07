@@ -43,7 +43,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.0.9"
+const currentAppVersion = "1.1.0"
 
 type appUpdateRelease struct {
 	Version    string   `json:"version"`
@@ -152,13 +152,25 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
-		Version:    currentAppVersion,
+		Version:    "1.0.9",
 		Date:       "2026-11-23",
 		Title:      "心得笔记状态记忆与选择题快捷键",
 		Highlights: []string{"记住手动选择的页签", "A/B/C/D 快捷键", "回车提交答案"},
 		Items: []string{
 			"同一页面未刷新期间，重新打开“心得笔记”会保留上次手动选择的心得或笔记页签；首次打开仍按内容情况自动选择默认页签。",
 			"做题模式下，单选题和多选题支持使用 A、B、C、D 选择或取消选项，按回车提交答案并核对；编辑输入内容、笔记或打开其他弹窗时快捷键不会触发。",
+		},
+	},
+	{
+		Version:    currentAppVersion,
+		Date:       "2026-12-07",
+		Title:      "新一轮考试题库与逐题参考来源",
+		Highlights: []string{"更新为114道新题", "补充答案解析", "增加参考来源"},
+		Items: []string{
+			"题库更新为单选30题、判断30题、多选20题、填空20题、简答10题、论述4题，共114题。",
+			"按新考试题目和参考答案重新整理答案、解析、助记和法律依据；对可公开核验的内容补充权威参考来源链接。",
+			"简答题和论述题补齐参考答案；对暂未找到公开原文的《公安发展“十五五”规划》相关内容明确标注待核对。",
+			"复核发现判断题第25题对训词出处的表述不准确，按原文核验结果标注并提示与随题答案表存在差异。",
 		},
 	},
 }

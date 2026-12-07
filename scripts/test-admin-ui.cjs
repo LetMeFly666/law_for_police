@@ -10,7 +10,8 @@ const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]);
 const elements = new Map(ids.map(id => [id, {
   id, value: '', innerHTML: '', textContent: '', disabled: false,
   classList: { toggle() {}, add() {}, remove() {} },
-  addEventListener() {},
+  handlers: {},
+  addEventListener(name, callback) { this.handlers[name] = callback; },
 }]));
 
 const saved = new Map([['lawStudyAdminToken', 'test-admin-token-12345678901234567890']]);
@@ -36,7 +37,7 @@ async function fetchMock(url, options = {}) {
 }
 
 const context = {
-  document: {getElementById: id => elements.get(id) || null},
+  document: {getElementById: id => elements.get(id) || null, querySelectorAll: () => []},
   localStorage,
   fetch: fetchMock,
   console,
@@ -61,15 +62,13 @@ async function waitForInitialLoad() {
   assert.ok(calls.some(call => call.url.includes('/api/admin/devices?limit=20&offset=0&sort=last_seen_desc')));
   assert.match(elements.get('devices').innerHTML, /iPhone · Safari/, 'device and browser are identified from User-Agent');
 
-  elements.get('userSort').value = 'study_time_desc';
-  await elements.get('userSort').onchange();
+  await elements.get('userTable').handlers.click({target:{closest:()=>({dataset:{userSort:'study_time'}})}});
   assert.ok(calls.some(call => call.url.includes('sort=study_time_desc')));
   elements.get('userPageSize').value = '50';
   await elements.get('userPageSize').onchange();
   assert.ok(calls.some(call => call.url.includes('users?limit=50')));
 
-  elements.get('deviceSort').value = 'last_seen_asc';
-  await elements.get('deviceSort').onchange();
+  await elements.get('deviceTable').handlers.click({target:{closest:()=>({dataset:{deviceSort:'last_seen'}})}});
   assert.ok(calls.some(call => call.url.includes('sort=last_seen_asc')));
   elements.get('devicePageSize').value = '10';
   await elements.get('devicePageSize').onchange();
