@@ -43,7 +43,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.2.1"
+const currentAppVersion = "1.2.2"
 const currentClientDataEpoch = "2026-12-07"
 
 type appUpdateRelease struct {
@@ -178,15 +178,27 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
+		Version:    "1.2.1",
+		Date:       "2026-12-07",
+		Title:      "邮箱验证码和第25题答案修正",
+		Highlights: []string{"邮箱验证码", "判断题第25题"},
+		Items: []string{
+			"邮箱找回和绑定邮箱发送验证码后，增加 60 秒重发倒计时。",
+			"判断题第25题按本次考试参考答案修正为“对”（√）。",
+		},
+	},
+	{
 		Version:    currentAppVersion,
 		Date:       "2026-12-07",
-		Title:      "邮箱验证码交互优化",
-		Highlights: []string{"验证码发送倒计时", "绑定按钮更醒目", "防止误点保存"},
+		Title:      "第25题答案修正与答题体验调整",
+		Highlights: []string{"判断题第25题答案修正", "单选和判断题即时判题", "弹窗关闭修复"},
 		Items: []string{
-			"邮箱找回和绑定邮箱发送验证码后，发送按钮立即显示 60 秒重发倒计时并禁用，避免重复发送。",
-			"个人设置中的“验证并绑定邮箱”改为全宽醒目的主按钮，与“保存设置”清晰区分。",
-			"验证码提交期间显示验证中状态并防止重复提交。",
-			"判断题第25题按考试参考答案调整为正确（√）。",
+			"判断题第25题按本次考试参考答案判为正确（√）。",
+			"单选题和判断题选中选项后立即判题；多选题仍需选择完毕后手动提交。",
+			"修复题库公告和版本更新提示可能重叠的问题，弹窗按顺序显示；关闭后恢复正常页面操作。",
+			"恢复“发送绑定验证码”和“保存设置”的原有样式，只突出显示输入验证码后的提交按钮。",
+			"调整个人笔记输入框字号，避免 iPhone PWA 聚焦输入时自动放大页面。",
+			"掌握进度条移到学习时长上方，与已掌握题数放在一起。",
 		},
 	},
 }

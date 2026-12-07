@@ -40,7 +40,7 @@ vm.runInNewContext(prefix, makeContext());
 assert.equal(values.get('lawStudyBook.v2'), 'new-user-data', 'same epoch must not clear newly created data');
 
 const sw = fs.readFileSync('internal/web/service-worker.js', 'utf8');
-assert.match(sw, /law-study-shell-v16/);
+assert.match(sw, /law-study-shell-v17/);
 assert.match(sw, /client\.navigate\(client\.url\)/);
 const html = fs.readFileSync('internal/web/index.html', 'utf8');
 assert.match(html, /法律考试旧数据恢复请联系管理员<a href="mailto:Tisfy@qq\.com">Tisfy@qq\.com<\/a>/);

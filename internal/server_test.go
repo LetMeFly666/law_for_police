@@ -62,19 +62,19 @@ func TestCompareAppVersions(t *testing.T) {
 }
 
 func TestCurrentReleaseIncludesBetaAndStable(t *testing.T) {
-	if currentAppVersion != "1.2.1" {
-		t.Fatalf("currentAppVersion = %q, want 1.2.1", currentAppVersion)
+	if currentAppVersion != "1.2.2" {
+		t.Fatalf("currentAppVersion = %q, want 1.2.2", currentAppVersion)
 	}
 	updates := appUpdatesAfter("1.0.0")
-	if len(updates) != 11 || updates[0].Version != "1.0.1-beta" || updates[1].Version != "1.0.2" || updates[8].Version != "1.0.9" || updates[9].Version != "1.2.0" || updates[10].Version != "1.2.1" {
-		t.Fatalf("updates after 1.0.0 = %#v, want all eleven releases through 1.2.1", updates)
+	if len(updates) != 12 || updates[0].Version != "1.0.1-beta" || updates[1].Version != "1.0.2" || updates[8].Version != "1.0.9" || updates[9].Version != "1.2.0" || updates[10].Version != "1.2.1" || updates[11].Version != "1.2.2" {
+		t.Fatalf("updates after 1.0.0 = %#v, want all twelve releases through 1.2.2", updates)
 	}
 	if len(updates[0].Highlights) == 0 || len(updates[1].Highlights) == 0 {
 		t.Fatal("both releases must provide focused highlight keywords")
 	}
 	show, markRead, pending := appUpdateClaim("1.0.0", true)
-	if !show || !markRead || len(pending) != 11 || pending[0].Version != "1.0.1-beta" || pending[9].Version != "1.2.0" || pending[10].Version != "1.2.1" {
-		t.Fatalf("claim after 1.0.0 = (%v, %v, %#v), want all releases through 1.2.1", show, markRead, pending)
+	if !show || !markRead || len(pending) != 12 || pending[0].Version != "1.0.1-beta" || pending[9].Version != "1.2.0" || pending[10].Version != "1.2.1" || pending[11].Version != "1.2.2" {
+		t.Fatalf("claim after 1.0.0 = (%v, %v, %#v), want all twelve releases through 1.2.2", show, markRead, pending)
 	}
 }
 
