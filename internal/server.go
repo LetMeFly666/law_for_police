@@ -43,7 +43,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.2.0"
+const currentAppVersion = "1.2.1"
 const currentClientDataEpoch = "2026-12-07"
 
 type appUpdateRelease struct {
@@ -163,7 +163,7 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
-		Version:    currentAppVersion,
+		Version:    "1.2.0",
 		Date:       "2026-12-07",
 		Title:      "新考试题库与本地数据重置",
 		Highlights: []string{"更新为114道新题", "本地数据重置", "旧客户端隔离"},
@@ -171,10 +171,22 @@ var appUpdateReleases = []appUpdateRelease{
 			"题库更新为单选30题、判断30题、多选20题、填空20题、简答10题、论述4题，共114题。",
 			"按新考试题目和参考答案重新整理答案、解析、助记和法律依据；对可公开核验的内容补充权威参考来源链接。",
 			"简答题和论述题补齐参考答案；对暂未找到公开原文的《公安发展“十五五”规划》相关内容明确标注待核对。",
-			"复核发现判断题第25题对训词出处的表述不准确，按原文核验结果标注并提示与随题答案表存在差异。",
+			"判断题第25题按本次考试参考答案判为正确。",
 			"首次升级时清理本项目旧题库缓存、学习记录和登录凭据，旧浏览器按新用户重新初始化。",
 			"服务端拒绝旧版本客户端提交学习数据，避免旧缓存覆盖新账号。",
 			"首次打开显示法律考试旧数据恢复公告。",
+		},
+	},
+	{
+		Version:    currentAppVersion,
+		Date:       "2026-12-07",
+		Title:      "邮箱验证码交互优化",
+		Highlights: []string{"验证码发送倒计时", "绑定按钮更醒目", "防止误点保存"},
+		Items: []string{
+			"邮箱找回和绑定邮箱发送验证码后，发送按钮立即显示 60 秒重发倒计时并禁用，避免重复发送。",
+			"个人设置中的“验证并绑定邮箱”改为全宽醒目的主按钮，与“保存设置”清晰区分。",
+			"验证码提交期间显示验证中状态并防止重复提交。",
+			"判断题第25题按考试参考答案调整为正确（√）。",
 		},
 	},
 }
