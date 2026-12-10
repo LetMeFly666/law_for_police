@@ -43,7 +43,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.2.2"
+const currentAppVersion = "1.2.3"
 const currentClientDataEpoch = "2026-12-07"
 
 type appUpdateRelease struct {
@@ -188,7 +188,7 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
-		Version:    currentAppVersion,
+		Version:    "1.2.2",
 		Date:       "2026-12-07",
 		Title:      "第25题答案修正与答题体验调整",
 		Highlights: []string{"判断题第25题答案修正", "单选和判断题即时判题", "弹窗关闭修复"},
@@ -199,6 +199,17 @@ var appUpdateReleases = []appUpdateRelease{
 			"恢复“发送绑定验证码”和“保存设置”的原有样式，只突出显示输入验证码后的提交按钮。",
 			"调整个人笔记输入框字号，避免 iPhone PWA 聚焦输入时自动放大页面。",
 			"掌握进度条移到学习时长上方，与已掌握题数放在一起。",
+		},
+	},
+	{
+		Version:    currentAppVersion,
+		Date:       "2026-12-10",
+		Title:      "填空题支持输入核对",
+		Highlights: []string{"填空题输入核对", "保留手动自评"},
+		Items: []string{
+			"做题模式下，填空题可以输入答案并自动核对。",
+			"核对时忽略中英文标点和空白，答案内容及顺序仍须一致；多空题按题目顺序作答。",
+			"不输入答案时，可以跳过输入、查看参考答案，再手动选择是否答对。",
 		},
 	},
 }
