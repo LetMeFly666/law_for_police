@@ -43,7 +43,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.2.3"
+const currentAppVersion = "1.2.4"
 const currentClientDataEpoch = "2026-12-07"
 
 type appUpdateRelease struct {
@@ -202,7 +202,7 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
-		Version:    currentAppVersion,
+		Version:    "1.2.3",
 		Date:       "2026-12-10",
 		Title:      "填空题支持输入核对",
 		Highlights: []string{"填空题输入核对", "保留手动自评"},
@@ -210,6 +210,16 @@ var appUpdateReleases = []appUpdateRelease{
 			"做题模式下，填空题可以输入答案并自动核对。",
 			"核对时忽略中英文标点和空白，答案内容及顺序仍须一致；多空题按题目顺序作答。",
 			"不输入答案时，可以跳过输入、查看参考答案，再手动选择是否答对。",
+		},
+	},
+	{
+		Version:    currentAppVersion,
+		Date:       "2026-12-11",
+		Title:      "填空题操作顺序与第14题修正",
+		Highlights: []string{"感谢沉稳小鹿56反馈第14题问题", "跳过输入作为主要操作"},
+		Items: []string{
+			"感谢用户“沉稳小鹿56”反馈填空题第14题题干直接出现答案的问题。现已改为两个空，分别填写“密切联系群众”和“脱离群众”。",
+			"调整填空题操作顺序：将“跳过输入，查看答案”设为主要按钮；输入框和“提交答案”作为次要操作，仍可按需输入并自动核对。",
 		},
 	},
 }

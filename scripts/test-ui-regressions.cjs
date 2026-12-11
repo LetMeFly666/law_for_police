@@ -109,8 +109,8 @@ assert.match(html, /class="btn primary" id="saveProfile"/, 'save-settings button
 assert.match(html, /class="btn primary email-verify-button" id="verifyEmail"/, 'only the verification-submit button is emphasized');
 assert.match(html, /\.modal-backdrop\.show\{pointer-events:auto\}/, 'visible modal backdrop captures pointer events');
 assert.match(html, /body\.modal-open \.app,body\.modal-open \.bottom-bar\{pointer-events:none!important\}/, 'background content is inert while a modal is open');
-assert.match(sw, /law-study-shell-v18/);
-assert.match(server, /const currentAppVersion = "1\.2\.3"/);
+assert.match(sw, /law-study-shell-v19/);
+assert.match(server, /const currentAppVersion = "1\.2\.4"/);
 assert.doesNotMatch(app, /1\.2\.1/);
 const bankScript = html.match(/<script>const BANK = (\[.*?\]);<\/script>/s);
 assert.ok(bankScript, 'embedded question bank exists');
@@ -118,4 +118,4 @@ const bank = JSON.parse(bankScript[1]);
 assert.equal(bank.find(question => question.id === '2026-judge-25').answer, '√');
 assert.equal(fs.readdirSync(path.join(root, 'docs/2026-exam')).some(name => name.endsWith('.docx')), false, 'project docs directory has no bundled DOCX files');
 
-console.log('UI regression tests passed: modal queue and click isolation, immediate single/true-false judging, multi-select submit, iOS note zoom prevention, button styles, progress order, SW v18, and judge-25 answer.');
+console.log('UI regression tests passed: modal queue and click isolation, immediate single/true-false judging, multi-select submit, iOS note zoom prevention, button styles, progress order, SW v19, and judge-25 answer.');
