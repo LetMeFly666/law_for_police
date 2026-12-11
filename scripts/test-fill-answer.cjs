@@ -85,14 +85,16 @@ function functionSource(name) {
 
 // Verify the rendered route for manual self-evaluation remains available.
 assert.match(app, /跳过输入，查看答案/);
-assert.match(app, /id=\"revealAnswer\"[^>]*>跳过输入，查看答案<\/button><button class=\"btn\" id=\"submitFillAnswer\">提交答案/);
+assert.match(app, /id=\"revealAnswer\"[^>]*>跳过输入，查看答案<\/button>/);
+assert.match(app, /fill-answer-tools[\s\S]*?id=\"submitFillAnswer\"/);
+assert.match(app, /fill-answer-tools[\s\S]*?fill-answer-input/);
 assert.match(app, /if\(e\.target\.id==='revealAnswer'\)[\s\S]*?answerVisible=true;lastResult=null;renderQuestion\(\)/);
 assert.match(app, /function renderSelfCheck\(q\)[\s\S]*?if\(mode==='quiz'&&\(\['判断','单选','多选'\]\.includes\(q\.type\)\|\|q\.type==='填空'\)&&lastResult!==null\)/);
-assert.match(app, /if\(e\.target\.id==='submitFillAnswer'\)submitFillAnswer\(\)/);
+assert.match(app, /e\.target\.closest\('#submitFillAnswer'\)\)\{submitFillAnswer\(\);return;/);
 assert.match(app, /id="fillAnswerInput"[^>]*enterkeyhint="done"/);
 assert.match(html, /\.fill-answer-input\{font-size:16px/);
-assert.match(server, /const currentAppVersion = "1\.2\.4"/);
-assert.match(sw, /law-study-shell-v19/);
+assert.match(server, /const currentAppVersion = "1\.2\.5"/);
+assert.match(sw, /law-study-shell-v20/);
 
 const bankScript = html.match(/<script>const BANK = (\[.*?\]);<\/script>/s);
 assert.ok(bankScript, 'question bank exists');
@@ -103,10 +105,10 @@ vm.createContext(bankMatcher);
 vm.runInContext([functionSource('normalizeFillAnswer'), functionSource('isFillAnswerCorrect')].join('\n'), bankMatcher);
 assert.equal(fillQuestions.length, 20, 'the current bank has 20 fill-in questions');
 const fill14 = fillQuestions.find(question => question.no === 14);
-assert.equal(fill14.question, '党章指出，我们党的最大政治优势是________，党执政后的最大危险是________。');
-assert.equal(fill14.answer, '密切联系群众；脱离群众');
+assert.equal(fill14.question, '党执政后的最大危险是________。');
+assert.equal(fill14.answer, '脱离群众');
 assert.ok(!fill14.question.includes('脱离群众'), 'question 14 must not reveal its answer in the prompt');
-assert.deepEqual(fillQuestions.filter(question => /[；;]/.test(question.answer)).map(question => question.no), [10, 11, 14], 'questions 10, 11, and 14 have multi-blank answer parts');
+assert.deepEqual(fillQuestions.filter(question => /[；;]/.test(question.answer)).map(question => question.no), [10, 11], 'only questions 10 and 11 have multiple blanks');
 for (const question of fillQuestions) {
   assert.ok(question.answer.trim(), `fill-in question ${question.no} has a reference answer`);
   assert.equal(bankMatcher.isFillAnswerCorrect(question.answer, question.answer), true, `question ${question.no} reference answer matches itself`);
@@ -114,4 +116,4 @@ for (const question of fillQuestions) {
 assert.match(app, /t\.source==='fill-input'\)\?'做题模式'/, 'fill-answer attempts are shown as quiz attempts in history');
 assert.match(app, /e\.key==='Enter'&&!e\.isComposing&&e\.keyCode!==229/, 'Enter does not submit while a Chinese IME composition is active');
 
-console.log('fill-answer tests passed: punctuation/whitespace tolerance, strict content and order, multi-blank handling, empty-input manual route, duplicate-submit guard, 20 bank entries, and v1.2.4 cache update');
+console.log('fill-answer tests passed: punctuation/whitespace tolerance, strict content and order, multi-blank handling, empty-input manual route, duplicate-submit guard, 20 bank entries, and v1.2.5 cache update');

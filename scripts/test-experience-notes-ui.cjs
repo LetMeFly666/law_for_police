@@ -42,7 +42,7 @@ assert.match(html, /id="shareExperiencesTab"[^>]*data-share-tab="experiences"/, 
 assert.match(html, /id="shareNotesTab"[^>]*data-share-tab="notes"/, '笔记 tab exists');
 assert.match(html, /class="share-tab-track" id="shareTabTrack"/, 'tab content uses a horizontal sliding track');
 assert.doesNotMatch(html.match(/<button[^>]*id="shareExperiencesTab"[^>]*>/)?.[0] || '', /class="[^"]*btn/, 'tabs are not styled with regular btn classes');
-assert.match(html.match(/<button[^>]*id="openReleaseHistory"[^>]*>([^<]*)<\/button>/)?.[1] || '', /版本号 v1\.2\.4/, 'footer shows the current version as the history entry');
+assert.match(html.match(/<button[^>]*id="openReleaseHistory"[^>]*>([^<]*)<\/button>/)?.[1] || '', /版本号 v1\.2\.5/, 'footer shows the current version as the history entry');
 assert.match(html, /id="appReleaseHistoryModal"/, 'a dedicated full history modal exists');
 
 assert.match(app, /async function openFullAppReleaseHistory\([\s\S]*?result\.releases\)\?result\.releases\.slice\(\)\.reverse\(\)/, 'full history displays every release in reverse chronological order');
