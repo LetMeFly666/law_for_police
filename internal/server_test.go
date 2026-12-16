@@ -62,19 +62,19 @@ func TestCompareAppVersions(t *testing.T) {
 }
 
 func TestCurrentReleaseIncludesBetaAndStable(t *testing.T) {
-	if currentAppVersion != "1.2.3" {
-		t.Fatalf("currentAppVersion = %q, want 1.2.3", currentAppVersion)
+	if currentAppVersion != "1.2.6" {
+		t.Fatalf("currentAppVersion = %q, want 1.2.6", currentAppVersion)
 	}
 	updates := appUpdatesAfter("1.0.0")
-	if len(updates) != 13 || updates[0].Version != "1.0.1-beta" || updates[1].Version != "1.0.2" || updates[8].Version != "1.0.9" || updates[9].Version != "1.2.0" || updates[10].Version != "1.2.1" || updates[11].Version != "1.2.2" || updates[12].Version != "1.2.3" {
-		t.Fatalf("updates after 1.0.0 = %#v, want all thirteen releases through 1.2.3", updates)
+	if len(updates) != 16 || updates[0].Version != "1.0.1-beta" || updates[1].Version != "1.0.2" || updates[8].Version != "1.0.9" || updates[9].Version != "1.2.0" || updates[10].Version != "1.2.1" || updates[11].Version != "1.2.2" || updates[12].Version != "1.2.3" || updates[13].Version != "1.2.4" || updates[14].Version != "1.2.5" || updates[15].Version != "1.2.6" {
+		t.Fatalf("updates after 1.0.0 = %#v, want all sixteen releases through 1.2.6", updates)
 	}
 	if len(updates[0].Highlights) == 0 || len(updates[1].Highlights) == 0 {
 		t.Fatal("both releases must provide focused highlight keywords")
 	}
 	show, markRead, pending := appUpdateClaim("1.0.0", true)
-	if !show || !markRead || len(pending) != 13 || pending[0].Version != "1.0.1-beta" || pending[9].Version != "1.2.0" || pending[10].Version != "1.2.1" || pending[11].Version != "1.2.2" || pending[12].Version != "1.2.3" {
-		t.Fatalf("claim after 1.0.0 = (%v, %v, %#v), want all thirteen releases through 1.2.3", show, markRead, pending)
+	if !show || !markRead || len(pending) != 16 || pending[0].Version != "1.0.1-beta" || pending[9].Version != "1.2.0" || pending[10].Version != "1.2.1" || pending[11].Version != "1.2.2" || pending[12].Version != "1.2.3" || pending[13].Version != "1.2.4" || pending[14].Version != "1.2.5" || pending[15].Version != "1.2.6" {
+		t.Fatalf("claim after 1.0.0 = (%v, %v, %#v), want all sixteen releases through 1.2.6", show, markRead, pending)
 	}
 }
 

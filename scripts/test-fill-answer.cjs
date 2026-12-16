@@ -93,8 +93,8 @@ assert.match(app, /function renderSelfCheck\(q\)[\s\S]*?if\(mode==='quiz'&&\(\['
 assert.match(app, /e\.target\.closest\('#submitFillAnswer'\)\)\{submitFillAnswer\(\);return;/);
 assert.match(app, /id="fillAnswerInput"[^>]*enterkeyhint="done"/);
 assert.match(html, /\.fill-answer-input\{font-size:16px/);
-assert.match(server, /const currentAppVersion = "1\.2\.5"/);
-assert.match(sw, /law-study-shell-v20/);
+assert.match(server, /const currentAppVersion = "1\.2\.6"/);
+assert.match(sw, /law-study-shell-v21/);
 
 const bankScript = html.match(/<script>const BANK = (\[.*?\]);<\/script>/s);
 assert.ok(bankScript, 'question bank exists');
@@ -116,4 +116,4 @@ for (const question of fillQuestions) {
 assert.match(app, /t\.source==='fill-input'\)\?'做题模式'/, 'fill-answer attempts are shown as quiz attempts in history');
 assert.match(app, /e\.key==='Enter'&&!e\.isComposing&&e\.keyCode!==229/, 'Enter does not submit while a Chinese IME composition is active');
 
-console.log('fill-answer tests passed: punctuation/whitespace tolerance, strict content and order, multi-blank handling, empty-input manual route, duplicate-submit guard, 20 bank entries, and v1.2.5 cache update');
+console.log('fill-answer tests passed: punctuation/whitespace tolerance, strict content and order, multi-blank handling, empty-input manual route, duplicate-submit guard, 20 bank entries, and v1.2.6 cache update');

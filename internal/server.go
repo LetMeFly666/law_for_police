@@ -43,7 +43,7 @@ type ctxKey string
 // Bump this version for each user-visible release and append a matching entry
 // to appUpdateReleases. Existing accounts start at 0.0.0; new accounts start
 // at this version and therefore do not receive a first-use update popup.
-const currentAppVersion = "1.2.5"
+const currentAppVersion = "1.2.6"
 const currentClientDataEpoch = "2026-12-07"
 
 type appUpdateRelease struct {
@@ -223,13 +223,24 @@ var appUpdateReleases = []appUpdateRelease{
 		},
 	},
 	{
-		Version:    currentAppVersion,
+		Version:    "1.2.5",
 		Date:       "2026-12-11",
 		Title:      "填空题第14题与输入区域调整",
 		Highlights: []string{"第14题改为单空", "输入操作进一步弱化"},
 		Items: []string{
 			"填空题第14题改为只填写“脱离群众”一个空，题干不再要求填写“密切联系群众”。",
 			"调整填空题输入区域：输入框与次要的“提交”按钮放在同一行并弱化显示；“跳过输入，查看答案”仍是单独、醒目的主要操作。",
+		},
+	},
+	{
+		Version:    currentAppVersion,
+		Date:       "2026-12-16",
+		Title:      "简答与论述答案按原始内容修订",
+		Highlights: []string{"简答题第5—9题去除引导语", "论述题第1—4题恢复原始答案", "分点内容逐行显示"},
+		Items: []string{
+			"简答题第5—9题删除答案前多余的提示性文字，保留答案正文。",
+			"论述题第1—4题按照提供的原始答案修订，不再自行概括、扩写或补充内容。",
+			"简答题和论述题中的编号条目调整为逐行显示，便于阅读和记忆。",
 		},
 	},
 }
